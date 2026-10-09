@@ -13,6 +13,7 @@
     <orderEntry type="module" module-name="cscience-feature-asr-whisper" exported="" />
     <orderEntry type="module" module-name="cscience-feature-api" exported="" />
     <orderEntry type="module" module-name="cscience-feature-clip-spatial" exported="" />
+    <orderEntry type="module" module-name="cscience-feature-text2sgd" exported="" />
     <orderEntry type="module" module-name="cscience-feature-nsfw-image" exported="" />
     <orderEntry type="module" module-name="cscience-feature-api-maintenance" exported="" />
   </component>

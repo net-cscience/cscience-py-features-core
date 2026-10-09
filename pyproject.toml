@@ -10,6 +10,7 @@ dependencies = [
     "cscience-feature-asr-whisper",
     "cscience-feature-nsfw-image",
     "cscience-feature-ocr-tesseract",
+    "cscience-feature-text2sgd",
     "cscience-feature-yoloe",
     "numpy>=2.4.6,<2.5",
     "torch>=2.13.0,<3",
@@ -27,6 +28,7 @@ cscience-feature-clip = { workspace = true }
 cscience-feature-clip-spatial = { workspace = true }
 cscience-feature-nsfw-image = { workspace = true }
 cscience-feature-ocr-tesseract = { workspace = true }
+cscience-feature-text2sgd = { workspace = true }
 cscience-feature-yoloe = { workspace = true }
 
 torch = [
@@ -50,6 +52,7 @@ members = [
     "packages/cscience-feature-clip-spatial",
     "packages/cscience-feature-nsfw-image",
     "packages/cscience-feature-ocr-tesseract",
+    "packages/cscience-feature-text2sgd",
     "packages/cscience-feature-yoloe",
 
 ]
