@@ -1,0 +1,40 @@
+[project]
+name = "cscience-feature-yoloe"
+version = "0.1.0"
+description = "Template-based YOLOE object detection for the CScience feature API."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "cscience-feature-api",
+    "numpy>=2.4.6,<2.5",
+    "pillow>=12.3.0,<13",
+    "pydantic>=2.13.4,<3",
+    "torch>=2.13.0,<3",
+    "torchvision>=0.28.0,<1",
+    "ultralytics>=8.4.116,<9",
+    "clip @ git+https://github.com/ultralytics/CLIP.git@7ffa84b3bfa40c42ecc1c77147a855e69cb2dd40",
+]
+
+[tool.uv.sources]
+cscience-feature-api = { workspace = true }
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[build-system]
+requires = ["hatchling>=1.31.0,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src/cscience"]
+sources = ["src"]
+
+[project.entry-points."cscience.features"]
+yoloe = "cscience.features.yoloe:register"

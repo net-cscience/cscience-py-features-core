@@ -104,7 +104,7 @@ class FeatureBase(ABC, Generic[TFeature, TConfig]):
                 if existing is not None:
                     return existing
                 raise RuntimeError(f"Failed to create feature instance for namespace {config.namespace!r}.")
-            except Exception:
+            except BaseException:
                 FeatureBase._instances.pop(config, None)
                 raise
             finally:

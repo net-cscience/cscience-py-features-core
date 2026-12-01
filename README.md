@@ -33,6 +33,7 @@ The API package defines the common contracts. Feature packages provide model-spe
 | `cscience-feature-asr-whisper` | `asr_whisper` | Whisper speech recognition with audio decoding and resampling |
 | `cscience-feature-nsfw-image` | `nsfw_image` | Image safety classification and NSFW scores |
 | `cscience-feature-ocr-tesseract` | `ocr_tesseract` | Tesseract OCR for single images and batches |
+| [`cscience-feature-yoloe`](packages/cscience-feature-yoloe/) | `yoloe` | Object detection with text and image templates for single images and batches |
 
 Each package contains its own `README.md` with the same structure.
 
