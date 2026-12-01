@@ -344,3 +344,12 @@ class TestConcreteCoreDatatypeConstruction(
             batch.ordered_values(),
             (first, second),
         )
+
+    def test_pil_image_batch_distinguishes_empty_and_mixed_dimensions(self) -> None:
+        with self.assertRaisesRegex(ValueError, "contains no images"):
+            PilImageBatch({})
+
+        images = {0: Image.new("RGB", (10, 10)), 1: Image.new("RGB", (20, 10))}
+        with self.assertRaisesRegex(ValueError, "same dimensions"):
+            PilImageBatch(images)
+        self.assertEqual(PilImageBatch(images, require_same_size=False).batch_size(), 2)

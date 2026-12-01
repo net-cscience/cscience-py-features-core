@@ -1,15 +1,17 @@
 import unittest
-from pathlib import Path
+from unittest.mock import patch
 
 import torch
 
 from cscience.features.api import (
+    FeatureBase,
     SpatialBatchLayout,
     SpatialRegion,
     SpatialVectorBatchData,
 )
-from cscience.features.clip_spatial import ClipSpatialConnector
 from cscience.features.clip_spatial.clip_spatial_config import ClipSpatialConfig
+from cscience.features.clip_spatial.clip_spatial_feature import ClipSpatialFeature
+from cscience.features.clip_spatial.config.scoring_function import ScoringFunction
 
 from cscience.features.clip_spatial.clip_spatial_datatypes.clip_spatial_tensor_batch import (
     ClipSpatialTensorBatch,
@@ -19,9 +21,6 @@ from cscience.features.clip_spatial.clip_spatial_datatypes.clip_spatial_text_ten
 )
 from cscience.features.clip_spatial.clip_spatial_datatypes.clip_spatial_text_tensor_batch_data import (
     ClipSpatialTextTensorBatchData,
-)
-from cscience.features.clip_spatial.clip_spatial_feature import (
-    ClipSpatialFeature,
 )
 
 
@@ -96,18 +95,20 @@ def make_text_vectors() -> ClipSpatialTextTensorBatch:
         )
     )
 
-FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
 
 class TestClipSpatialScoring(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        ClipSpatialConfig.set_default_config_directory(FIXTURE_DIR / "config")
-        cls.connector = ClipSpatialConnector(ClipSpatialConfig())
-
+        cls.enterClassContext(patch.object(FeatureBase, "_instances", {}))
+        # Scoring consumes the supplied tensors and needs no image or text encoder.
+        with patch.object(ClipSpatialFeature, "_initialize"):
+            absolute = ClipSpatialConfig.load_defaults(namespace="test-clip-spatial-absolute", overrides={"scoring_function": ScoringFunction.ABSOLUTE})
+            cls.absolute = ClipSpatialFeature.get_instance(absolute)
+            cls.default = ClipSpatialFeature.get_instance(ClipSpatialConfig.load_defaults(namespace="test-clip-spatial-default"))
 
     def test_scores_queries_against_regions(self) -> None:
-        result = self.connector.feature._score_embeddings(
+        result = self.absolute._score_embeddings(
             text_vectors=make_text_vectors(),
             spatial_vectors=make_spatial_vectors(),
         )
@@ -137,10 +138,15 @@ class TestClipSpatialScoring(unittest.TestCase):
             [-1.0, 0.0],
         )
 
+    def test_default_scores_subtract_the_base_image(self) -> None:
+        result = self.default._score_embeddings(make_text_vectors(), make_spatial_vectors())
+        self.assertEqual(result.vector_at(0, 0), [0.0, 0.0])
+        self.assertEqual(result.vector_at(0, 1), [-1.0, 1.0])
+
     def test_preserves_spatial_metadata(self) -> None:
         spatial = make_spatial_vectors()
 
-        result = self.connector.feature._score_embeddings(
+        result = self.absolute._score_embeddings(
             text_vectors=make_text_vectors(),
             spatial_vectors=spatial,
         )
@@ -162,7 +168,7 @@ class TestClipSpatialScoring(unittest.TestCase):
         )
 
         with self.assertRaises(ValueError):
-            self.connector.feature._score_embeddings(
+            self.absolute._score_embeddings(
                 text_vectors=text_vectors,
                 spatial_vectors=make_spatial_vectors(),
             )
