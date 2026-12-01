@@ -98,16 +98,12 @@ class FeatureBase(ABC, Generic[TFeature, TConfig]):
                 )
 
             FeatureBase._creation_state.allowed = True
-            cls(config)
-
             try:
+                cls(config)
                 existing = FeatureBase._instances.get(config)
                 if existing is not None:
                     return existing
-                raise  RuntimeError(
-                    f"Failed to create feature instance for namespace "
-                    f"{config.namespace!r}."
-                )
+                raise RuntimeError(f"Failed to create feature instance for namespace {config.namespace!r}.")
             except Exception:
                 FeatureBase._instances.pop(config, None)
                 raise

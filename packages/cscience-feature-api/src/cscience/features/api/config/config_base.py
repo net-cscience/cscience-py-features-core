@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from threading import RLock
 from typing import Any, ClassVar, Self
 from uuid import uuid4
-
+from collections.abc import Mapping
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 
 from cscience.features.api.config.config_mode import ConfigMode
@@ -49,7 +49,7 @@ class ConfigBase(ABC, BaseModel):
 
     _namespace: str = PrivateAttr()
     _mode: ConfigMode = PrivateAttr()
-    _config_path: pathlib.Path = PrivateAttr()
+    _config_path: pathlib.Path | None = PrivateAttr()
     _artifacts_enabled: bool = PrivateAttr()
 
     _default_config_directory: ClassVar[
@@ -118,10 +118,29 @@ class ConfigBase(ABC, BaseModel):
         )
         self._mode = mode
         self._artifacts_enabled = generate_artifacts
-        self._config_path = self._resolve_config_path(
-            mode=mode,
-            config_path=config_path,
-        )
+        if mode == ConfigMode.IN_MEMORY:
+            if config_path is not None or generate_artifacts:
+                raise ValueError("In-memory configurations do not accept a storage path or generated artifacts.")
+            self._config_path = None
+        else:
+            self._config_path = self._resolve_config_path(mode=mode, config_path=config_path)
+
+    @classmethod
+    def load_defaults(
+            cls,
+            *,
+            namespace: str | None = None,
+            overrides: Mapping[str, Any] | None = None,
+            mode: ConfigMode = ConfigMode.IN_MEMORY,
+            config_path: str | pathlib.Path | None = None,
+    ) -> Self:
+        """Construct a configuration from field defaults and overrides without reading or writing JSON."""
+        values = dict(overrides) if overrides is not None else {}
+        unknown = values.keys() - cls.model_fields.keys()
+        if unknown:
+            raise ValueError(f"Unknown configuration fields: {', '.join(sorted(unknown))}")
+
+        return cls(namespace=namespace, mode=mode, config_path=config_path, **values)
 
     @classmethod
     def set_default_config_directory(
@@ -195,7 +214,9 @@ class ConfigBase(ABC, BaseModel):
 
     @property
     def config_path(self) -> pathlib.Path:
-        """Return the resolved runtime configuration file."""
+        """Return the JSON file used by a file-backed configuration."""
+        if self._config_path is None:
+            raise RuntimeError("An in-memory configuration has no storage path.")
         return self._config_path
 
     @property
@@ -286,6 +307,9 @@ class ConfigBase(ABC, BaseModel):
                 return self._resolve_per_feature_config_path(
                     config_path
                 )
+
+            case ConfigMode.IN_MEMORY:
+                raise RuntimeError("An in-memory configuration has no storage path.")
 
             case _:
                 raise ValueError(
@@ -429,6 +453,9 @@ class ConfigBase(ABC, BaseModel):
                     data=config_data,
                 )
 
+            case ConfigMode.IN_MEMORY:
+                raise RuntimeError("An in-memory configuration has no storage path.")
+
             case _:
                 raise ValueError(
                     f"Unknown config mode: {self.mode}"
@@ -470,6 +497,9 @@ class ConfigBase(ABC, BaseModel):
                     source=self.config_path,
                     missing_ok=False,
                 )
+
+            case ConfigMode.IN_MEMORY:
+                raise RuntimeError("An in-memory configuration has no storage path.")
 
             case _:
                 raise ValueError(

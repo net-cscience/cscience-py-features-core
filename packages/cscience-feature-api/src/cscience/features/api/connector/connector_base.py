@@ -16,11 +16,12 @@ class ConnectorBase(ABC):
     then exposes convenient methods using normal Python input and output types.
     """
 
-    def __init__(self, conversion_provider: ConversionProviderBase):
-        """Register core conversions and the connector's feature conversions."""
-        core_conversion_provider = CoreConversionProvider(CoreFeature.get_instance(CoreConfig(), init_if_missing=True))
-        ConversionRegistry.register(core_conversion_provider)
+    def __init__(self, conversion_provider: ConversionProviderBase) -> None:
+        """Register the shared core converters and the feature-specific converters."""
+        core_feature = CoreFeature.get_instance(CoreConfig.load_defaults(), init_if_missing=True)
+        ConversionRegistry.register(CoreConversionProvider(core_feature))
         ConversionRegistry.register(conversion_provider)
+
 
     @abstractmethod
     def get_feature_info(self) -> FeatureInfo:
