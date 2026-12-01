@@ -36,7 +36,10 @@ class PilImageBatch(
             for image in self.ordered_values()
         }
 
-        if len(sizes) != 1:
+        if not sizes:
+            raise ValueError("PilImageBatch contains no images.")
+
+        if len(sizes) > 1:
             raise ValueError(
                 "All images in PilImageBatch must have "
                 "the same dimensions."
