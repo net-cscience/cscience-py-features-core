@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from cscience_maintenance import dispatch
+
 
 @dataclass(frozen=True, slots=True)
 class ExportConfig:
@@ -190,8 +192,13 @@ def build_parser() -> argparse.ArgumentParser:
         description="Export project source files for review or sharing.",
     )
 
+    configure_parser(parser)
+    return parser
+
+
+def configure_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
-        "--root",
+        "--root", "--workspace-root",
         type=Path,
         default=Path.cwd(),
         help="Root directory to export. Defaults to the current working directory.",
@@ -237,13 +244,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Do not export the Python file structure.",
     )
 
-    return parser
+    parser.set_defaults(handler=run)
 
 
-def main() -> None:
-    parser = build_parser()
-    args = parser.parse_args()
-
+def run(args: argparse.Namespace) -> None:
     ProjectExporter(
         ExportConfig(
             root=args.root,
@@ -255,6 +259,10 @@ def main() -> None:
             include_structure=not args.no_structure,
         )
     ).run()
+
+
+def main() -> None:
+    dispatch(build_parser())
 
 
 if __name__ == "__main__":

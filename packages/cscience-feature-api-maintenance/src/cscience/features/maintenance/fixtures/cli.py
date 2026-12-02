@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import argparse
-import base64
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
+
+from cscience_maintenance import dispatch
 
 from .image_fixtures import (
     DEFAULT_DOWNLOAD_USER_AGENT,
@@ -15,6 +16,7 @@ from .image_fixtures import (
     ImageFixtureConfig,
     OutputFormat,
     SmallImageMode,
+    serialize_fixture,
 )
 
 
@@ -22,6 +24,7 @@ from .image_fixtures import (
 class Base64FixtureCommand:
     image_path: Path
     output_path: Path | None
+    as_json: bool = False
 
     def run(self) -> None:
         image_path = self.image_path.expanduser()
@@ -32,16 +35,17 @@ class Base64FixtureCommand:
         if not image_path.is_file():
             raise ValueError(f"Image path is not a file: {image_path}")
 
-        encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+        encoded = serialize_fixture(image_path, as_json=self.as_json)
 
         if self.output_path is None:
             sys.stdout.write(encoded)
-            sys.stdout.write("\n")
             return
 
         output_path = self.output_path.expanduser()
+        if output_path.resolve() == image_path.resolve():
+            raise ValueError(f"Fixture output would overwrite the source: {image_path}")
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(encoded + "\n", encoding="ascii")
+        output_path.write_text(encoded, encoding="ascii")
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,11 +147,12 @@ def run_to_base64(args: argparse.Namespace) -> None:
     out_path: Path | None = args.out
 
     if out_path is None:
-        out_path = args.image.with_suffix(".txt")
+        out_path = args.image.with_suffix(".json" if args.format == "json" else ".txt")
 
     Base64FixtureCommand(
         image_path=args.image,
         output_path=out_path,
+        as_json=args.format == "json",
     ).run()
 
 
@@ -189,46 +194,47 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def add_to_base64_parser(subparsers: Any) -> None:
+def add_to_base64_parser(subparsers: Any, *, aliases: tuple[str, ...] = ("to_base64",)) -> None:
     parser = subparsers.add_parser(
         "to-base64",
-        aliases=["to_base64"],
-        help="Convert an image file to a base64 text fixture.",
+        aliases=aliases,
+        help="Encode a file as a base64 text or JSON fixture.",
     )
 
     parser.add_argument(
         "--image",
         type=Path,
         required=True,
-        help="Input image file.",
+        help="Input file to encode.",
     )
 
     parser.add_argument(
         "--out",
         type=Path,
         default=None,
-        help="Output text file. Defaults to the input filename with .txt suffix.",
+        help="Output file. Defaults to the input filename with the selected suffix.",
     )
 
+    parser.add_argument("--format", choices=("txt", "json"), default="txt", help="Serialized fixture format.")
     parser.set_defaults(handler=run_to_base64)
 
 
-def add_build_image_fixtures_parser(subparsers: Any) -> None:
+def add_build_image_fixtures_parser(subparsers: Any, *, name: str = "build-image-fixtures") -> None:
     parser = subparsers.add_parser(
-        "build-image-fixtures",
-        aliases=["build_image_fixtures"],
-        help="Build image and WAV fixtures from a CSV manifest.",
+        name,
+        aliases=["build_image_fixtures"] if name == "build-image-fixtures" else [],
+        help="Build image and WAV fixtures from a CSV or JSON manifest.",
     )
 
     parser.add_argument(
         "--sources",
         type=Path,
         required=True,
-        help="CSV manifest defining fixture sources, target packages, and outputs.",
+        help="CSV or JSON manifest defining fixture sources, target packages, and outputs.",
     )
 
     parser.add_argument(
-        "--workspace-root",
+        "--workspace-root", "--root",
         type=Path,
         default=Path.cwd(),
         help="Workspace root. Defaults to the current working directory.",
@@ -237,7 +243,7 @@ def add_build_image_fixtures_parser(subparsers: Any) -> None:
     parser.add_argument(
         "--package",
         default=None,
-        help="Optional package filter. If omitted, all CSV rows are processed.",
+        help="Optional package filter. If omitted, all manifest rows are processed.",
     )
 
     parser.add_argument(
@@ -271,7 +277,7 @@ def add_build_image_fixtures_parser(subparsers: Any) -> None:
         action="store_true",
         help=(
             "Write detected source information, such as the EXIF-corrected "
-            "source resolution, back to the CSV manifest."
+            "source resolution, back to the source manifest."
         ),
     )
 
@@ -306,7 +312,7 @@ def add_build_image_fixtures_parser(subparsers: Any) -> None:
         default=None,
         help=(
             "Directory for cached URL downloads. Defaults to "
-            "<workspace-root>/.cache/fixture-images."
+            "<workspace-root>/.cache/fixture-files."
         ),
     )
 
@@ -354,9 +360,7 @@ def add_build_image_fixtures_parser(subparsers: Any) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    args.handler(args)
+    dispatch(build_parser(), argv)
 
 
 if __name__ == "__main__":
