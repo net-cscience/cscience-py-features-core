@@ -113,11 +113,13 @@ Use package connectors for normal Python values. Use feature classes and datatyp
 Before running the CLIP and CLIP Spatial image tests on a fresh checkout, generate the JPEG fixtures from the repository root.
 
 ```bash
-uv run fixtures build-image-fixtures --sources resources/fixture-images.csv --package cscience-feature-clip --on-small upscale
-uv run fixtures build-image-fixtures --sources resources/fixture-images.csv --package cscience-feature-clip-spatial --on-small upscale
+uv run cscience-maintenance build-fixtures --sources resources/fixture-images.csv --package cscience-feature-clip --on-small upscale
+uv run cscience-maintenance build-fixtures --sources resources/fixture-images.csv --package cscience-feature-clip-spatial --on-small upscale
 ```
 
 The commands populate each package’s `tests/fixtures/images-gen/` directory. Upscaling produces the requested test sizes even for small source photos, including the 640×480 bird/cat fixture.
+
+Use `uv run cscience-maintenance --help` to list all maintenance commands. The [maintenance guide](packages/cscience-feature-api-maintenance/README.md) includes the JSON fixture format and examples.
 
 Run the complete workspace test suite:
 
@@ -134,7 +136,7 @@ uv run pytest packages/cscience-feature-clip/tests
 Validate package documentation:
 
 ```bash
-uv run python -m unittest tests.test_package_readmes
+uv run pytest packages/cscience-feature-api-maintenance/tests/test_package_readmes.py
 ```
 
 ## Documentation Convention

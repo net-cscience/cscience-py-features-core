@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import base64
-import codecs
-import csv
 import hashlib
 import json
 import random
@@ -22,10 +20,12 @@ from urllib.parse import urlparse
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from .manifest import FixtureManifest, column_name
+
 SourceType = Literal["local", "url"]
 ImageOutputFormat = Literal["jpg", "png"]
 OutputFormat = Literal["jpg", "png", "wav"]
-SerializedOutputFormat = Literal["base_64.txt"]
+SerializedOutputFormat = Literal["base_64.txt", "fixture.json"]
 SmallImageMode = Literal["error", "skip", "upscale"]
 ErrorMode = Literal["fail-fast", "collect", "ignore"]
 
@@ -244,7 +244,7 @@ class ImageFixtureBuilder:
                     print(f"[ERROR] {message}", file=sys.stderr)
 
             if self.config.update_source_info and self._source_info_updates:
-                self._update_source_info()
+                FixtureManifest.read(self.config.sources_csv).update_source_info(self._source_info_updates)
 
             if failures:
                 print("", file=sys.stderr)
@@ -312,9 +312,10 @@ class ImageFixtureBuilder:
 
         if row.goal_format_serialized is not None:
             serialized_path = fixture_output_dir / row.goal_format_serialized
-            self._write_base64_fixture(source_path, serialized_path)
+            as_json = row.goal_format_serialized == "fixture.json"
+            serialized_path.write_text(serialize_fixture(source_path, as_json=as_json), encoding="ascii")
             metadata["serialized_output"] = {
-                "format": "base64",
+                "format": "json" if as_json else "base64",
                 "path": serialized_path.name,
             }
 
@@ -420,92 +421,6 @@ class ImageFixtureBuilder:
             "duration_seconds": duration_seconds,
             "compression_type": compression_type,
         }
-
-    def _update_source_info(self) -> None:
-        csv_path = self.config.sources_csv
-
-        with csv_path.open("rb") as handle:
-            has_utf8_bom = handle.read(3) == codecs.BOM_UTF8
-
-        with csv_path.open("r", encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-
-            if reader.fieldnames is None:
-                raise ValueError(f"Fixture CSV has no header: {csv_path}")
-
-            fieldnames = list(reader.fieldnames)
-            raw_rows = list(reader)
-
-        preferred_column_names = {
-            "source_resolution": "source-resolution",
-            "source_sample_rate": "source-sample-rate",
-            "source_channels": "source-channels",
-            "source_duration_seconds": "source-duration-seconds",
-        }
-        used_source_fields = {
-            field
-            for update in self._source_info_updates.values()
-            for field in update
-        }
-        source_columns: dict[str, str] = {}
-
-        for source_field in used_source_fields:
-            existing_column = next(
-                (
-                    column
-                    for column in fieldnames
-                    if _normalize_column_name(column) == source_field
-                ),
-                None,
-            )
-
-            if existing_column is None:
-                existing_column = preferred_column_names[source_field]
-                fieldnames.append(existing_column)
-
-            source_columns[source_field] = existing_column
-
-        updated_count = 0
-
-        for raw_row in raw_rows:
-            normalized_row = _normalize_row(raw_row)
-            key = (
-                normalized_row.get("package", ""),
-                normalized_row.get("id", ""),
-                normalized_row.get("source", ""),
-            )
-            source_info = self._source_info_updates.get(key)
-
-            if source_info is None:
-                continue
-
-            for source_field, value in source_info.items():
-                raw_row[source_columns[source_field]] = value
-
-            updated_count += 1
-
-        temporary_path = csv_path.with_name(f".{csv_path.name}.tmp")
-
-        try:
-            encoding = "utf-8-sig" if has_utf8_bom else "utf-8"
-
-            with temporary_path.open(
-                    "w",
-                    encoding=encoding,
-                    newline="",
-            ) as handle:
-                writer = csv.DictWriter(handle, fieldnames=fieldnames)
-                writer.writeheader()
-                writer.writerows(raw_rows)
-
-            temporary_path.replace(csv_path)
-        finally:
-            temporary_path.unlink(missing_ok=True)
-
-        print(
-            f"Updated source information for {updated_count} fixture row(s) in "
-            f"{csv_path}."
-        )
 
     def _build_source_resolution_output(
 
@@ -893,43 +808,20 @@ class ImageFixtureBuilder:
         return min(exponential + jitter, self.config.max_retry_after_seconds)
 
     def _read_rows(self) -> list[ImageFixtureRow]:
-        if not self.config.sources_csv.exists():
-            raise FileNotFoundError(
-                f"Fixture CSV does not exist: {self.config.sources_csv}"
-            )
-
-        rows: list[ImageFixtureRow] = []
+        manifest = FixtureManifest.read(self.config.sources_csv)
+        rows = []
         skipped_nsfw = 0
-
-        with self.config.sources_csv.open("r", encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
-
-            if reader.fieldnames is None:
-                raise ValueError(f"Fixture CSV has no header: {self.config.sources_csv}")
-
-            for row_number, raw_row in enumerate(reader, start=2):
-                normalized_row = _normalize_row(raw_row)
-                identifier = normalized_row.get("id", f"CSV row {row_number}")
-
-                try:
-                    is_nsfw = _parse_bool(normalized_row, "nsfw", identifier)
-                except Exception as error:
-                    raise ValueError(
-                        f"Invalid fixture CSV row {row_number} in "
-                        f"{self.config.sources_csv}: {error}"
-                    ) from error
-
-                if is_nsfw and not self.config.include_nsfw:
+        first_record = 1 if manifest.columns is None else 2
+        for number, raw_row in enumerate(manifest.rows, start=first_record):
+            try:
+                cells = _json_cells(raw_row) if manifest.columns is None else raw_row
+                normalized = _normalize_row(cells)
+                if _parse_bool(normalized, "nsfw", normalized.get("id", str(number))) and not self.config.include_nsfw:
                     skipped_nsfw += 1
                     continue
-
-                try:
-                    rows.append(ImageFixtureRow.from_csv_row(normalized_row))
-                except Exception as error:
-                    raise ValueError(
-                        f"Invalid fixture CSV row {row_number} in "
-                        f"{self.config.sources_csv}: {error}"
-                    ) from error
+                rows.append(ImageFixtureRow.from_csv_row(normalized))
+            except ValueError as error:
+                raise ValueError(f"Invalid fixture record {number} in {manifest.path}: {error}") from error
 
         if skipped_nsfw:
             print(
@@ -957,11 +849,6 @@ class ImageFixtureBuilder:
                 image.save(output_file, format="PNG", optimize=True)
             case _:
                 raise ValueError(f"Unsupported output format: {output_format}")
-
-    @staticmethod
-    def _write_base64_fixture(source_path: Path, output_path: Path) -> None:
-        encoded = base64.b64encode(source_path.read_bytes()).decode("ascii")
-        output_path.write_text(encoded + "\n", encoding="ascii")
 
     @staticmethod
     def _group_by_aspect(
@@ -1015,6 +902,13 @@ class ImageFixtureBuilder:
             file.unlink(missing_ok=True)
 
 
+def serialize_fixture(source: Path, *, as_json: bool = False) -> str:
+    encoded = base64.b64encode(source.read_bytes()).decode("ascii")
+    if as_json:
+        return json.dumps({"encoding": "base64", "data": encoded}) + "\n"
+    return encoded + "\n"
+
+
 def _parse_retry_after(value: str | None) -> float | None:
     if not value:
         return None
@@ -1037,27 +931,32 @@ def _parse_retry_after(value: str | None) -> float | None:
 
 def _normalize_row(row: dict[str, str]) -> dict[str, str]:
     return {
-        _normalize_column_name(key): (value or "").strip()
+        column_name(key): (value or "").strip()
         for key, value in row.items()
         if key is not None
     }
 
 
-def _normalize_column_name(value: str) -> str:
-    return (
-        value.strip()
-        .lower()
-        .replace(" ", "_")
-        .replace("-", "_")
-        .replace("×", "x")
-    )
+def _json_cells(record: dict) -> dict[str, str]:
+    cells = {}
+    for key, value in record.items():
+        if column_name(key) == "resolutions":
+            if not isinstance(value, list) or not all(isinstance(size, str) for size in value):
+                raise ValueError("resolutions must be an array of strings such as 640x480.")
+            for size in value:
+                cells[Resolution.parse(size).filename] = "1"
+        elif isinstance(value, (dict, list)):
+            raise ValueError(f"Expected a scalar value for {key}.")
+        else:
+            cells[key] = "" if value is None else str(value)
+    return cells
 
 
 def _require(row: dict[str, str], key: str) -> str:
     value = row.get(key, "").strip()
 
     if not value:
-        raise ValueError(f"Missing required CSV column value: {key}")
+        raise ValueError(f"Missing required fixture field: {key}")
 
     return value
 
@@ -1128,10 +1027,13 @@ def _parse_serialized_goal_format(
     if value in {"base64.txt", "base_64", "base64"}:
         value = "base_64.txt"
 
+    if value in {"json", "fixture.json"}:
+        return "fixture.json"
+
     if value != "base_64.txt":
         raise ValueError(
             f"Invalid goal_format_serialized for row {identifier}: {value!r}. "
-            "Currently supported: base_64.txt or None."
+            "Supported values are base_64.txt, json, or None."
         )
 
     return "base_64.txt"

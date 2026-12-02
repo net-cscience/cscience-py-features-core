@@ -5,6 +5,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from cscience_maintenance import dispatch
+
 
 _FEATURE_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$")
 
@@ -272,6 +274,11 @@ def build_parser() -> argparse.ArgumentParser:
         description="Create a new CScience feature package skeleton.",
     )
 
+    configure_parser(parser)
+    return parser
+
+
+def configure_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--name",
         required=True,
@@ -279,7 +286,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
-        "--root",
+        "--root", "--workspace-root",
         type=Path,
         default=Path.cwd(),
         help="Workspace root. Defaults to the current working directory.",
@@ -291,18 +298,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print files that would be created without writing them.",
     )
 
-    return parser
+    parser.set_defaults(handler=run)
 
 
-def main() -> None:
-    parser = build_parser()
-    args = parser.parse_args()
-
+def run(args: argparse.Namespace) -> None:
     CreateFeatureTemplateCommand(
         root=args.root,
         name=args.name,
         dry_run=args.dry_run,
     ).run()
+
+
+def main() -> None:
+    dispatch(build_parser())
 
 
 if __name__ == "__main__":
