@@ -31,11 +31,13 @@ Set `template_folder` to the directory containing `templates-<name>.json` and se
     "fish": ["A reef fish swimming in the ocean"]
   },
   "images": {"coral": "coral", "fish": "fish"},
-  "image_root": "templates/mvk/"
+  "image_root": "."
 }
 ```
 
-Put cropped reference images in the class directories, for example `templates/mvk/fish/reef-fish.jpg`. Relative `image_root` paths are resolved from the manifest directory first. If that root is absent, the parent directory is tried to support the notebooks’ sibling `config/` and `templates/` directories. Absolute roots also work. Each configured image directory must contain at least one Pillow-readable image. Subdirectories are included.
+With this layout, `templates-mvk.json`, `coral/` and `fish/` are siblings in `template_folder`. For example, put a reference crop in `<template_folder>/coral/reef.jpg`. Omitting `image_root` also selects this layout. Each image directory must contain at least one Pillow-readable image. The loader includes subdirectories.
+
+For a relative root such as `templates/mvk/`, YOLOE checks that path under the manifest directory and then under its parent for the notebook layout. It selects the first root containing all configured class directories. If only the manifest directory itself has all classes, YOLOE uses it and warns about the old path. Absolute roots are used exactly as configured.
 
 Each connector initialization applies `embedding_mode` to `<template_folder>/<name>.npz`.
 
