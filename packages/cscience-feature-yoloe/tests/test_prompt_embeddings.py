@@ -151,6 +151,37 @@ def test_invalid_templates_report_the_problem(config, backend, manifest, error, 
     backend.to.assert_not_called()
 
 
+def test_moved_template_set_uses_one_complete_root(tmp_path):
+    folder = tmp_path / "yoloe-templates"
+    manifest = folder / "templates-mvk.json"
+    images = {"coral": "coral", "fish": "reef-fish"}
+    for name in images.values():
+        (folder / name).mkdir(parents=True)
+        Image.new("RGB", (5, 3)).save(folder / name / "sample.png")
+    manifest.write_text(json.dumps({"images": images, "image_root": "templates/mvk/"}))
+
+    # A partial copy in the old location must not mix crops from different sets.
+    nested = folder / "templates/mvk"
+    (nested / "coral").mkdir(parents=True)
+    Image.new("RGB", (5, 3)).save(nested / "coral/old.png")
+    with pytest.warns(UserWarning, match="image_root"):
+        moved = prompts._read_templates(manifest)
+    assert [p.crops for p in moved] == [[folder / name / "sample.png"] for name in images.values()]
+
+    (nested / "reef-fish").mkdir()
+    Image.new("RGB", (5, 3)).save(nested / "reef-fish/old.png")
+    assert [p.crops for p in prompts._read_templates(manifest)] == [[nested / name / "old.png"] for name in images.values()]
+
+
+def test_absolute_image_root_is_respected_even_with_local_crops(tmp_path):
+    (tmp_path / "coral").mkdir()
+    Image.new("RGB", (5, 3)).save(tmp_path / "coral/sample.png")
+    manifest = tmp_path / "templates-mvk.json"
+    manifest.write_text(json.dumps({"images": {"coral": "coral"}, "image_root": str(tmp_path / "missing")}))
+    with pytest.raises(FileNotFoundError, match="missing"):
+        prompts._read_templates(manifest)
+
+
 def test_visual_only_manifest_skips_text_encoder(config, backend, monkeypatch):
     root = config.template_folder
     (root / "templates-mvk.json").write_text('{"images":{"fish":"crops"}}')

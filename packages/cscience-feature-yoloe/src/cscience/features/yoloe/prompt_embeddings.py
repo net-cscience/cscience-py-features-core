@@ -42,18 +42,36 @@ def _crop_files(directory: Path) -> list[Path]:
     return crops
 
 
+def _resolve_crop_root(folder: Path, manifest: _Manifest) -> Path:
+    root = Path(manifest.image_root)
+    if root.is_absolute() or root == Path(".") or not manifest.images:
+        return folder / root
+
+    # Keep all labels in one template set, including for the sibling notebook layout.
+    missing = []
+    for candidate in (folder / root, folder.parent / root, folder):
+        absent = [candidate / name for name in manifest.images.values() if not (candidate / name).is_dir()]
+        if absent:
+            missing.extend(absent)
+            continue
+        if candidate == folder:
+            warnings.warn(
+                f"Using template crops beside the manifest in {folder}. "
+                f'Set "image_root": "." to replace the old relative path {manifest.image_root!r}.',
+                UserWarning, stacklevel=3,
+            )
+        return candidate
+
+    raise FileNotFoundError("Missing template crop directories. No single root contains all classes. "
+                            "Missing paths: " + ", ".join(map(str, missing)))
+
+
 def _read_templates(path: Path) -> list[_ClassPrompts]:
     try:
         manifest = _Manifest.model_validate_json(path.read_text(encoding="utf-8-sig"))
     except ValidationError as error:
         raise ValueError(f"Invalid template manifest {path}: {error}") from error
-    image_root = Path(manifest.image_root)
-    crop_root = path.parent / image_root
-    if not image_root.is_absolute() and not crop_root.exists():
-        # The notebooks keep config/ and templates/ side by side.
-        sibling_root = path.parent.parent / image_root
-        if sibling_root.is_dir():
-            crop_root = sibling_root
+    crop_root = _resolve_crop_root(path.parent, manifest)
 
     prompts = []
     for label in dict.fromkeys([*manifest.text, *manifest.images]):
