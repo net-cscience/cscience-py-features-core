@@ -68,6 +68,20 @@ If `rpy2` builds from source, the default build can require R development
 headers and a C compiler. The isolated R bridge and model tests require R.
 The model test additionally requires the `text2sdg` R package.
 
+### Developer evaluation
+
+Run the labeled corpus separately from the regular test suite.
+
+```bash
+uv run --package cscience-feature-text2sdg python packages/cscience-feature-text2sdg/tests/text2sdg_evaluation.py
+```
+
+The script prints exact-match rate, micro precision, recall, and F1, plus
+per-goal counts and the predicted, missed, and extra labels for each text.
+Edit [the corpus](tests/fixtures/text2sdg_evaluation.json) to try your own texts.
+The hand-labeled examples provide a development reference. The scores are
+informational.
+
 ## Design Notes
 
 The Python result exposes the four ensemble columns from

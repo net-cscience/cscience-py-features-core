@@ -1,0 +1,344 @@
+[
+  {
+    "name": "Cash transfers",
+    "expected": [
+      "SDG-01"
+    ],
+    "text": "We study whether monthly cash transfers help households living in extreme poverty cover essential expenses. Interviews track whether recipients can avoid taking on debt when their income falls."
+  },
+  {
+    "name": "Access to social benefits",
+    "expected": [
+      "SDG-01"
+    ],
+    "text": "A municipal outreach team helps low-income families apply for social protection benefits. We measure whether simpler applications reduce the number of eligible households missing out on income support."
+  },
+  {
+    "name": "Food insecurity",
+    "expected": [
+      "SDG-02"
+    ],
+    "text": "The project studies seasonal hunger in rural communities. A household survey records how often families skip meals and whether local grain reserves improve reliable access to nutritious food."
+  },
+  {
+    "name": "Drought-tolerant staple crops",
+    "expected": [
+      "SDG-02"
+    ],
+    "text": "Farmers compare drought-tolerant varieties of millet under rain-fed conditions. The study examines whether more dependable staple crop harvests reduce food shortages in villages during the dry season."
+  },
+  {
+    "name": "Tuberculosis screening",
+    "expected": [
+      "SDG-03"
+    ],
+    "text": "Community health workers offer tuberculosis screening to people who live far from a clinic. The project tracks diagnosis, treatment completion and the reasons patients miss follow-up appointments."
+  },
+  {
+    "name": "Maternal health referrals",
+    "expected": [
+      "SDG-03"
+    ],
+    "text": "The project evaluates a referral network for obstetric emergencies. Hospitals and midwives compare how quickly pregnant patients reach appropriate care and whether avoidable maternal complications decline."
+  },
+  {
+    "name": "Adult literacy courses",
+    "expected": [
+      "SDG-04"
+    ],
+    "text": "A public library offers adult literacy classes to people who left school early. The study compares participants' reading comprehension and examines barriers to continuing education."
+  },
+  {
+    "name": "Accessible education",
+    "expected": [
+      "SDG-04"
+    ],
+    "text": "A university evaluates captioning and accessible teaching materials for students with disabilities. The study measures participation in classes and completion of assessments across departments."
+  },
+  {
+    "name": "Gender pay audit",
+    "expected": [
+      "SDG-05"
+    ],
+    "text": "We examine gender pay gaps in companies with comparable job grades. The audit assesses whether transparent salary bands and promotion criteria improve pay equity for women."
+  },
+  {
+    "name": "Women's land rights",
+    "expected": [
+      "SDG-05"
+    ],
+    "text": "A legal assistance programme supports women whose inheritance claims to family land have been denied. Interviews examine whether changes to local registration practices help women exercise equal property rights."
+  },
+  {
+    "name": "Safe drinking water",
+    "expected": [
+      "SDG-06"
+    ],
+    "text": "We monitor microbial contamination in village drinking water sources and assess whether maintained community filters reduce exposure. The project also records service interruptions over a year."
+  },
+  {
+    "name": "Rural sanitation",
+    "expected": [
+      "SDG-06"
+    ],
+    "text": "The programme brings safely managed toilets and handwashing stations to rural households. We compare uptake, maintenance costs and reliability of the sanitation service."
+  },
+  {
+    "name": "Renewable power access",
+    "expected": [
+      "SDG-07"
+    ],
+    "text": "Remote villages install solar mini-grids to provide affordable electricity. The project evaluates service reliability, household access and the cost of replacing diesel generation with renewable power."
+  },
+  {
+    "name": "Industrial energy audits",
+    "expected": [
+      "SDG-07"
+    ],
+    "text": "Small manufacturers receive energy audits and upgrade inefficient motors. Meter readings are used to estimate energy savings and the cost of delivering the same production output with less electricity."
+  },
+  {
+    "name": "Worker safety contracts",
+    "expected": [
+      "SDG-08"
+    ],
+    "text": "We study the working conditions of temporary construction workers, including wage theft and injuries. A new collective agreement aims to improve workplace safety and enforce fair pay."
+  },
+  {
+    "name": "Fair employment pathways",
+    "expected": [
+      "SDG-08"
+    ],
+    "text": "A regional programme helps workers move from informal employment into jobs with contracts and social insurance. The evaluation measures employment stability and access to decent work."
+  },
+  {
+    "name": "Bridges and freight access",
+    "expected": [
+      "SDG-09"
+    ],
+    "text": "Civil engineers evaluate a modular bridge design for regions cut off by recurrent flooding. The project compares construction costs and the reliability of transport infrastructure for agricultural freight."
+  },
+  {
+    "name": "Shared manufacturing lab",
+    "expected": [
+      "SDG-09"
+    ],
+    "text": "A regional innovation centre makes advanced manufacturing equipment available to small firms. The study tracks prototypes, technology transfer agreements and adoption of new industrial processes."
+  },
+  {
+    "name": "Equal access to banking",
+    "expected": [
+      "SDG-10"
+    ],
+    "text": "We evaluate whether migrants and people with disabilities can access basic banking services. The study tests proposed changes to discriminatory eligibility rules and accessibility barriers."
+  },
+  {
+    "name": "Disability benefit access",
+    "expected": [
+      "SDG-10"
+    ],
+    "text": "The project compares how people with and without disabilities navigate public service eligibility. It measures whether inclusive service design closes gaps in access for excluded groups."
+  },
+  {
+    "name": "Affordable urban housing",
+    "expected": [
+      "SDG-11"
+    ],
+    "text": "A city inventories vacant buildings for conversion to affordable rental homes. Researchers examine housing costs, access to public transport and whether existing residents are displaced."
+  },
+  {
+    "name": "Accessible public transport",
+    "expected": [
+      "SDG-11"
+    ],
+    "text": "Urban planners assess whether accessible tram stops and integrated fares improve everyday mobility. The analysis focuses on residents of neighbourhoods with poor connections to public transit."
+  },
+  {
+    "name": "Food waste in canteens",
+    "expected": [
+      "SDG-12"
+    ],
+    "text": "University canteens weigh edible food waste and adjust their ordering and portion sizes. The evaluation measures waste prevented per meal and tests whether the changes are operationally viable."
+  },
+  {
+    "name": "Electronics reuse",
+    "expected": [
+      "SDG-12"
+    ],
+    "text": "A municipal repair centre collects discarded electronic devices, refurbishes repairable units and tracks material recovery. The project measures reductions in electronic waste and use of virgin materials."
+  },
+  {
+    "name": "Climate adaptation planning",
+    "expected": [
+      "SDG-13"
+    ],
+    "text": "Municipalities develop adaptation plans based on projections of future heatwaves. The study assesses whether local plans account for climate risks and whether interventions protect residents during extreme heat."
+  },
+  {
+    "name": "Methane and climate mitigation",
+    "expected": [
+      "SDG-13"
+    ],
+    "text": "Researchers estimate methane emissions from agricultural activity and assess mitigation scenarios. The work compares greenhouse gas inventories and their implications for meeting regional climate targets."
+  },
+  {
+    "name": "Marine habitat recovery",
+    "expected": [
+      "SDG-14"
+    ],
+    "text": "Marine ecologists survey seagrass beds before and after fishing restrictions in a coastal marine reserve. They measure habitat recovery and changes in the abundance of juvenile fish."
+  },
+  {
+    "name": "Fishing pressure",
+    "expected": [
+      "SDG-14"
+    ],
+    "text": "We estimate how fishing pressure affects marine biodiversity along a continental shelf. Vessel records and underwater surveys help assess options for more sustainable fisheries."
+  },
+  {
+    "name": "Forest habitat corridors",
+    "expected": [
+      "SDG-15"
+    ],
+    "text": "Conservation teams restore forest habitat corridors between protected areas. Monitoring focuses on terrestrial biodiversity and whether native mammals can move between previously isolated populations."
+  },
+  {
+    "name": "Invasive alpine plants",
+    "expected": [
+      "SDG-15"
+    ],
+    "text": "Botanists track invasive plant species in alpine meadows and compare removal strategies. The project records recovery of native terrestrial plant communities and habitat quality."
+  },
+  {
+    "name": "Legal aid access",
+    "expected": [
+      "SDG-16"
+    ],
+    "text": "A legal aid programme expands free representation for defendants who cannot afford a lawyer. The study measures waiting times, access to justice and differences in case outcomes."
+  },
+  {
+    "name": "Public procurement oversight",
+    "expected": [
+      "SDG-16"
+    ],
+    "text": "An open procurement register makes public contracts searchable. Auditors assess whether transparency and independent oversight reduce corruption and increase accountability in local government."
+  },
+  {
+    "name": "Cross-border data partnership",
+    "expected": [
+      "SDG-17"
+    ],
+    "text": "Statistical offices in several countries form a long-term partnership to share methods, training and infrastructure for monitoring progress on sustainable development. The project tracks capacity building and shared outputs."
+  },
+  {
+    "name": "Joint development financing",
+    "expected": [
+      "SDG-17"
+    ],
+    "text": "A consortium of governments and civil society organisations coordinates financing and knowledge sharing across national development programmes. The evaluation examines whether the international partnership mobilises additional resources and meets common commitments."
+  },
+  {
+    "name": "Income support and hunger",
+    "expected": [
+      "SDG-01",
+      "SDG-02"
+    ],
+    "text": "We test whether unconditional income support lifts households out of extreme poverty and reduces hunger. The survey measures household income, food insecurity and diet diversity after the transfers begin."
+  },
+  {
+    "name": "Water safety and disease",
+    "expected": [
+      "SDG-03",
+      "SDG-06"
+    ],
+    "text": "A water and public health programme improves access to safe drinking water and monitors cases of diarrhoeal disease. The evaluation links water quality, sanitation coverage and patient outcomes."
+  },
+  {
+    "name": "Girls' secondary schooling",
+    "expected": [
+      "SDG-04",
+      "SDG-05"
+    ],
+    "text": "The project tests scholarship and mentoring programmes that improve access to secondary education for girls. It evaluates school completion and tracks gender disparities in participation."
+  },
+  {
+    "name": "Clean power and emissions",
+    "expected": [
+      "SDG-07",
+      "SDG-13"
+    ],
+    "text": "We model how deployment of renewable electricity can replace fossil generation and reduce greenhouse gas emissions. The study examines affordable clean energy and pathways to meet national climate mitigation targets."
+  },
+  {
+    "name": "Inclusion in the labour market",
+    "expected": [
+      "SDG-08",
+      "SDG-10"
+    ],
+    "text": "The programme tackles discrimination against refugees and improves access to secure, fairly paid employment. The study evaluates gaps in wages and working conditions between refugee and other workers."
+  },
+  {
+    "name": "Urban heat resilience",
+    "expected": [
+      "SDG-11",
+      "SDG-13"
+    ],
+    "text": "City planners revise zoning and public space design to make neighbourhoods more resilient to climate-driven heatwaves. The project evaluates equitable access to cool public spaces and long-term urban adaptation."
+  },
+  {
+    "name": "Packaging waste in coastal waters",
+    "expected": [
+      "SDG-12",
+      "SDG-14"
+    ],
+    "text": "A reusable packaging pilot reduces single-use plastic waste and monitors marine litter near coastal habitats. Researchers calculate material savings and measure changes in plastic debris on the seabed."
+  },
+  {
+    "name": "Land and sea conservation",
+    "expected": [
+      "SDG-14",
+      "SDG-15"
+    ],
+    "text": "A reserve restores terrestrial coastal forests and protects adjacent marine habitats. Field teams monitor native bird communities in the forest and fish populations in the marine protected area."
+  },
+  {
+    "name": "Relational databases",
+    "expected": [],
+    "text": "This course introduces relational algebra, SQL joins, normal forms and query optimisation. Assignments compare the execution plans chosen for different indices and table statistics."
+  },
+  {
+    "name": "Medieval manuscript cataloguing",
+    "expected": [],
+    "text": "Students catalogue medieval manuscripts by script, provenance and binding. The seminar compares scribal conventions across a small collection and produces a descriptive inventory."
+  },
+  {
+    "name": "Ceramic glaze colours",
+    "expected": [],
+    "text": "A workshop explores how firing temperature changes the colour and texture of ceramic glazes. Participants record ingredient proportions and compare test tiles."
+  },
+  {
+    "name": "Abstract algebra",
+    "expected": [],
+    "text": "We introduce groups, rings and fields. Weekly problem sets cover homomorphisms, quotient structures and proof techniques for finite groups."
+  },
+  {
+    "name": "Piano fingerings",
+    "expected": [],
+    "text": "A music theory class compares alternative fingerings in a set of piano etudes. Students annotate the scores and record demonstrations of the selected passages."
+  },
+  {
+    "name": "Binary star orbits",
+    "expected": [],
+    "text": "The project fits orbital parameters for a sample of eclipsing binary stars. Students compare light-curve models and quantify uncertainty in the estimated periods."
+  },
+  {
+    "name": "Animation timing",
+    "expected": [],
+    "text": "The module teaches keyframe interpolation, animation timing and camera movement. Students build short sequences with basic 3D shapes and compare different easing curves."
+  },
+  {
+    "name": "Numismatic inscriptions",
+    "expected": [],
+    "text": "Archivists compare inscriptions and mint marks on a collection of antique coins. The report describes differences in lettering and attributes specimens to a set of known dies."
+  }
+]
