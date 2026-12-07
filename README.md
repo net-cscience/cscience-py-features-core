@@ -143,6 +143,21 @@ Validate package documentation:
 uv run pytest packages/cscience-feature-api-maintenance/tests/test_package_readmes.py
 ```
 
+## Design Notes
+
+Use the following toolchain implementation new features:
+- Library `UnitTest` for unit tests
+- Use one class per file.
+- Each feature is implemented under `src/cscience/features/<feature_name>`.
+- Each feature contains the following components:
+  - `feature.py` doing the actual feature embedding, scoring, classification, etc.
+  - `feature_connector.py` is the connector to the feature datatype and the public API
+  - `feature_config.py` provides the configuration for the feature and defaults
+  - `feature_datatypes/` contains the datatypes in extension of the core datatypes
+  - `feature_conversion_provider.py` provides the conversions between datatypes, overriding the core conversions.
+
+Use the folloing design patterns when adding new features:
+
 ## Documentation Convention
 
 Every directory under `packages/` containing a `pyproject.toml` must also contain a `README.md` with these sections:
