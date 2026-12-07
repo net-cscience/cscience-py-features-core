@@ -143,6 +143,14 @@ Validate package documentation:
 uv run pytest packages/cscience-feature-api-maintenance/tests/test_package_readmes.py
 ```
 
+### PyCharm debugging
+
+Open the repository root as the PyCharm project. Set the project interpreter
+to the existing root environment at `.venv/Scripts/python.exe` on Windows or
+`.venv/bin/python` on Linux and macOS. All modules inherit this interpreter.
+For an existing run/debug configuration with an explicit interpreter, select
+**Use SDK of module** in **Run → Edit Configurations**.
+
 ## Design Notes
 
 Use the following toolchain implementation new features:
