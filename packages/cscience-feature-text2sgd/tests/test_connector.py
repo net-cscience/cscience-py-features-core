@@ -12,6 +12,7 @@ class TestText2SdgConnector(unittest.TestCase):
             "This course introduces relational database systems.",
         ])
 
+
         self.assertIsNotNone(result)
 
 
