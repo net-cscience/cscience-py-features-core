@@ -1,5 +1,4 @@
 import unittest
-
 from importlib.metadata import distribution
 from unittest.mock import Mock
 
@@ -18,16 +17,21 @@ class TestSdgHits(unittest.TestCase):
         self.setattr(Text2SdgFeature, "_detect_rows", rows)
         connector = Text2SdgConnector()
 
-        assert connector.detect([]) == []
+        self.assertEqual(connector.detect([]), [])
         rows.assert_not_called()
 
-        assert connector.detect(["Databases", "Climate change"]) == [
-            SdgHitData(1, "SDG-13", "Ensemble equal", 1),
-        ]
+        self.assertEqual(
+            connector.detect(["Databases", "Climate change"]),
+            [SdgHitData(1, "SDG-13", "Ensemble equal", 1)],
+        )
         rows.assert_called_once_with(("Databases", "Climate change"))
 
-        sparse = connector.feature.detect(TextBatch({42: "Climate change", 7: "Databases"}))
-        assert sparse.data() == (SdgHitData(42, "SDG-13", "Ensemble equal", 1),)
+        sparse = connector.feature.detect(
+            TextBatch({42: "Climate change", 7: "Databases"})
+        )
+        self.assertEqual(
+            sparse.data(), (SdgHitData(42, "SDG-13", "Ensemble equal", 1),)
+        )
 
         rows.return_value = []
         assert connector.detect(["Databases"]) == []
@@ -39,7 +43,9 @@ class TestSdgHits(unittest.TestCase):
         (entry,) = entries
         registry = Mock()
         entry.load()(registry)
-        registry.register.assert_called_once_with("text2sdg", Text2SdgConversionProvider)
+        registry.register.assert_called_once_with(
+            "text2sdg", Text2SdgConversionProvider
+        )
 
         connector = Text2SdgConnector()
         service = connector.get_service_info()
@@ -81,5 +87,19 @@ class TestSdgHits(unittest.TestCase):
         hits = Text2SdgConnector().detect(texts)
         detected = {(hit.document, hit.sdg) for hit in hits}
 
-        assert (1, "SDG-13") in detected
-        assert (2, "SDG-03") in detected
+        self.assertIn((1, "SDG-13"), detected)
+        self.assertIn((2, "SDG-03"), detected)
+
+    def _require_robjects(self):
+        try:
+            from rpy2.situation import get_r_home
+
+            if get_r_home() is None:
+                self.skipTest("R is required for this test.")
+
+            import rpy2.robjects as robjects
+        except ModuleNotFoundError as error:
+            if error.name not in {"rpy2", "rpy2.situation", "rpy2.robjects"}:
+                raise
+            self.skipTest("rpy2 is required for this test.")
+        return robjects
