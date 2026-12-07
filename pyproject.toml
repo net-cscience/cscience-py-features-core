@@ -20,6 +20,9 @@ dependencies = [
 [tool.uv]
 package = false
 
+[project.optional-dependencies]
+text2sdg = ["cscience-feature-text2sdg"]
+
 [tool.uv.sources]
 cscience-feature-api = { workspace = true }
 cscience-feature-api-maintenance = { workspace = true }
@@ -28,7 +31,7 @@ cscience-feature-clip = { workspace = true }
 cscience-feature-clip-spatial = { workspace = true }
 cscience-feature-nsfw-image = { workspace = true }
 cscience-feature-ocr-tesseract = { workspace = true }
-cscience-feature-text2sgd = { workspace = true }
+cscience-feature-text2sdg = { workspace = true }
 cscience-feature-yoloe = { workspace = true }
 
 torch = [

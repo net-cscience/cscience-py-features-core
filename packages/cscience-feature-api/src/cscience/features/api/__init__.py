@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 # Config
 from .config.config_base import ConfigBase
 
@@ -79,7 +81,18 @@ from .utils.fixture_repository import FixtureRepository
 # Utils
 from .utils.measure_time import measure_time
 
-from .utils.torch_utils import resolve_device
+if TYPE_CHECKING:
+    from .utils.torch_utils import resolve_device
+
+
+def __getattr__(name: str):
+    """Load the Torch-dependent helper on demand."""
+    if name == "resolve_device":
+        from .utils.torch_utils import resolve_device
+
+        return resolve_device
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     # Config

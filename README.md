@@ -33,6 +33,7 @@ The API package defines the common contracts. Feature packages provide model-spe
 | `cscience-feature-asr-whisper` | `asr_whisper` | Whisper speech recognition with audio decoding and resampling |
 | `cscience-feature-nsfw-image` | `nsfw_image` | Image safety classification and NSFW scores |
 | `cscience-feature-ocr-tesseract` | `ocr_tesseract` | Tesseract OCR for single images and batches |
+| [`cscience-feature-text2sdg`](packages/cscience-feature-text2sdg/) | `text2sdg` | Detection of UN Sustainable Development Goals in text using R |
 | [`cscience-feature-yoloe`](packages/cscience-feature-yoloe/) | `yoloe` | Object detection with text and image templates for single images and batches |
 
 Each package contains its own `README.md` with the same structure.
@@ -91,10 +92,13 @@ flowchart LR
 The workspace requires Python 3.13.
 
 ```bash
-uv sync --all-packages
+uv sync
 ```
 
-GPU-enabled Torch packages use the configured PyTorch CUDA index on Linux and Windows. Packages that do not require Torch, such as Tesseract OCR, remain lightweight.
+GPU-enabled Torch packages use the configured PyTorch CUDA index on Linux and Windows.
+See the [Text2SDG setup](packages/cscience-feature-text2sdg/#development)
+before using `--all-packages` or `--extra text2sdg`. Both install the
+Text2SDG package, which requires R.
 
 ## Basic Usage
 
