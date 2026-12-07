@@ -6,8 +6,8 @@
       <sourceFolder url="file://$MODULE_DIR$/packages/cscience-feature-text2sdg/tests" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/packages/cscience-feature-text2sdg/.venv" />
     </content>
+    <orderEntry type="jdk" jdkName="Core" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="cscience-feature-api" exported="" />
-    <orderEntry type="jdk" jdkName="D:\myRepo\net.cscience\cscience-py-features-core\packages\cscience-feature-text2sdg\.venv" jdkType="Python SDK" />
   </component>
 </module>

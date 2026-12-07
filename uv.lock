@@ -558,11 +558,6 @@ dependencies = [
     { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux' and sys_platform != 'win32'" },
 ]
 
-[package.optional-dependencies]
-text2sdg = [
-    { name = "cscience-feature-text2sdg" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "cscience-feature-api-maintenance" },
@@ -581,14 +576,12 @@ requires-dist = [
     { name = "cscience-feature-nsfw-image", editable = "packages/cscience-feature-nsfw-image" },
     { name = "cscience-feature-ocr-tesseract", editable = "packages/cscience-feature-ocr-tesseract" },
     { name = "cscience-feature-text2sdg", editable = "packages/cscience-feature-text2sdg" },
-    { name = "cscience-feature-text2sdg", marker = "extra == 'text2sdg'", editable = "packages/cscience-feature-text2sdg" },
     { name = "cscience-feature-yoloe", editable = "packages/cscience-feature-yoloe" },
     { name = "icontract", specifier = ">=2.7.3,<3" },
     { name = "numpy", specifier = ">=2.4.6,<2.5" },
     { name = "torch", marker = "sys_platform != 'linux' and sys_platform != 'win32'", specifier = ">=2.13.0,<3" },
     { name = "torch", marker = "sys_platform == 'linux' or sys_platform == 'win32'", specifier = ">=2.13.0,<3", index = "https://download.pytorch.org/whl/cu130" },
 ]
-provides-extras = ["text2sdg"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2338,14 +2331,14 @@ wheels = [
 
 [[package]]
 name = "ultralytics-platform"
-version = "0.1.141"
+version = "0.1.142"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/46/14/0108c70b8586591fabd31bf95075ed38c87e645a692c279f57c709abd349/ultralytics_platform-0.1.141.tar.gz", hash = "sha256:8fc356df24837c1a8dab544eae4435242380251f30c1d0ef0bcfa35294db1eda", size = 98455, upload-time = "2026-12-07T10:39:38.317Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/eb/28/df6766d7dedbe75eab17b3934bd6dd101478e01211145272253af313707a/ultralytics_platform-0.1.142.tar.gz", hash = "sha256:29eb0ba35bb7de3acd6dc7097910f918f4cfba46bffc6a8a593e543ba0b35d04", size = 98569, upload-time = "2026-12-07T15:16:53.285Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0a/e2/d1953a6946fe7e397018ed81fa1c2066828090c495ee5f14279bebe20c4a/ultralytics_platform-0.1.141-py3-none-any.whl", hash = "sha256:c0251128ff3dc5d5a35afe07f77da1007059f19cfed8aca262fee1d88f6f05f9", size = 107696, upload-time = "2026-12-07T10:39:36.941Z" },
+    { url = "https://files.pythonhosted.org/packages/46/a0/1b6e8d5876f60eeb2538fa5e985c09ff0a2ad82d81874b2e6a61fba6a73c/ultralytics_platform-0.1.142-py3-none-any.whl", hash = "sha256:af13c77c32b6612294ee493c94dbe897d22c051b830c4f3caa14c2b97619dfd9", size = 107807, upload-time = "2026-12-07T15:16:50.871Z" },
 ]
 
 [[package]]

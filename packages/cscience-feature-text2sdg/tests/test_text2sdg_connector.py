@@ -1,33 +1,20 @@
 import unittest
 from importlib.metadata import distribution
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 from cscience.features.api import TextBatch
 
-try:
-    from cscience.features.text2sdg import (
-        SdgHitData,
-        Text2SdgConnector,
-        Text2SdgConversionProvider,
-        Text2SdgFeature,
-    )
-except ModuleNotFoundError as error:
-    if error.name != "cscience.features.text2sdg":
-        raise
-    raise unittest.SkipTest(
-        "The optional Text2SDG feature is not installed."
-    ) from error
+from cscience.features.text2sdg import (  # noqa: E402
+    SdgHitData, Text2SdgConnector,
+    Text2SdgConversionProvider,
+    Text2SdgFeature,
+)
 
 
 class TestSdgHits(unittest.TestCase):
-    def test_detect_returns_typed_hits_and_preserves_batch_keys(self) -> None:
-        rows = self.enterContext(
-            patch.object(
-                Text2SdgFeature,
-                "_detect_rows",
-                return_value=[("2", "SDG-13", "Ensemble equal", 1)],
-            )
-        )
+    def test_detect_returns_typed_hits_and_preserves_batch_keys(self):
+        rows = Mock(return_value=[("2", "SDG-13", "Ensemble equal", 1)])
+        self.setattr(Text2SdgFeature, "_detect_rows", rows)
         connector = Text2SdgConnector()
 
         self.assertEqual(connector.detect([]), [])
@@ -47,9 +34,9 @@ class TestSdgHits(unittest.TestCase):
         )
 
         rows.return_value = []
-        self.assertEqual(connector.detect(["Databases"]), [])
+        assert connector.detect(["Databases"]) == []
 
-    def test_discovery_and_metadata(self) -> None:
+    def test_discovery_and_metadata(self):
         entries = distribution("cscience-feature-text2sdg").entry_points.select(
             group="cscience.features", name="text2sdg"
         )
@@ -62,13 +49,11 @@ class TestSdgHits(unittest.TestCase):
 
         connector = Text2SdgConnector()
         service = connector.get_service_info()
-        self.assertEqual(service.identifier, "text2sdg")
-        self.assertEqual(connector.get_feature_info().namespace, service.identifier)
-        self.assertEqual(set(service.operations), {"detect"})
-        self.assertEqual(service.operations["detect"].return_type, "list[SdgHitData]")
+        assert service.identifier == connector.get_feature_info().namespace == "text2sdg"
+        assert set(service.operations) == {"detect"}
+        assert service.operations["detect"].return_type == "list[SdgHitData]"
 
-    def test_r_factor_label_is_read_instead_of_factor_code(self) -> None:
-        robjects = self._require_robjects()
+    def test_r_factor_label_is_read_instead_of_factor_code(self, robjects, monkeypatch):
         detector = robjects.r(
             """
             function(text, verbose) {
@@ -79,18 +64,13 @@ class TestSdgHits(unittest.TestCase):
             """
         )
         connector = Text2SdgConnector()
-        with patch.object(Text2SdgFeature, "_detect_sdg", property(lambda _: detector)):
-            self.assertEqual(
-                connector.detect(["Databases", "Climate change"]),
-                [SdgHitData(1, "SDG-13", "Ensemble equal", 1)],
-            )
+        monkeypatch.setattr(Text2SdgFeature, "_detect_sdg", property(lambda _: detector))
+        assert connector.detect(["Databases", "Climate change"]) == [
+            SdgHitData(1, "SDG-13", "Ensemble equal", 1),
+        ]
 
-    def test_detect_with_text2sdg(self) -> None:
-        self._require_robjects()
+    def test_detect_with_text2sdg(self, robjects):
         from rpy2.robjects.packages import isinstalled
-
-        if not isinstalled("text2sdg"):
-            self.skipTest("The text2sdg R package is required for this test.")
 
         texts = [
             "This course introduces relational database systems.",
