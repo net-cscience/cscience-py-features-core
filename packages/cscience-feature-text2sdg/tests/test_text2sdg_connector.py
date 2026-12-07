@@ -3,24 +3,19 @@ import unittest
 from importlib.metadata import distribution
 from unittest.mock import Mock
 
-import rpy2.robjects
-import rpy2.situation
-
 from cscience.features.api import TextBatch
 
 from cscience.features.text2sdg import (  # noqa: E402
-    SdgHitData,
-    Text2SdgConnector,
+    SdgHitData, Text2SdgConnector,
     Text2SdgConversionProvider,
     Text2SdgFeature,
 )
 
 
-
 class TestSdgHits(unittest.TestCase):
-    def test_detect_returns_typed_hits_and_preserves_batch_keys(monkeypatch):
+    def test_detect_returns_typed_hits_and_preserves_batch_keys(self):
         rows = Mock(return_value=[("2", "SDG-13", "Ensemble equal", 1)])
-        monkeypatch.setattr(Text2SdgFeature, "_detect_rows", rows)
+        self.setattr(Text2SdgFeature, "_detect_rows", rows)
         connector = Text2SdgConnector()
 
         assert connector.detect([]) == []
@@ -37,7 +32,6 @@ class TestSdgHits(unittest.TestCase):
         rows.return_value = []
         assert connector.detect(["Databases"]) == []
 
-
     def test_discovery_and_metadata(self):
         entries = distribution("cscience-feature-text2sdg").entry_points.select(
             group="cscience.features", name="text2sdg"
@@ -52,7 +46,6 @@ class TestSdgHits(unittest.TestCase):
         assert service.identifier == connector.get_feature_info().namespace == "text2sdg"
         assert set(service.operations) == {"detect"}
         assert service.operations["detect"].return_type == "list[SdgHitData]"
-
 
     def test_r_factor_label_is_read_instead_of_factor_code(self, robjects, monkeypatch):
         detector = robjects.r(
@@ -70,10 +63,8 @@ class TestSdgHits(unittest.TestCase):
             SdgHitData(1, "SDG-13", "Ensemble equal", 1),
         ]
 
-
     def test_detect_with_text2sdg(self, robjects):
         from rpy2.robjects.packages import isinstalled
-
 
         texts = [
             "This course introduces relational database systems.",
