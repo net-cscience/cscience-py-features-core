@@ -1,6 +1,6 @@
 import unittest
 from importlib.metadata import distribution
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from cscience.features.api import TextBatch
 
@@ -13,8 +13,18 @@ from cscience.features.text2sdg import (  # noqa: E402
 
 class TestSdgHits(unittest.TestCase):
     def test_detect_returns_typed_hits_and_preserves_batch_keys(self):
-        rows = Mock(return_value=[("2", "SDG-13", "Ensemble equal", 1)])
-        self.setattr(Text2SdgFeature, "_detect_rows", rows)
+
+        from unittest.mock import Mock, patch
+
+        # Inside test_detect_returns_typed_hits_and_preserves_batch_keys
+        rows = self.enterContext(
+            patch.object(
+                Text2SdgFeature,
+                "_detect_rows",
+                return_value=[("2", "SDG-13", "Ensemble equal", 1)],
+            )
+        )
+
         connector = Text2SdgConnector()
 
         self.assertEqual(connector.detect([]), [])
@@ -53,7 +63,8 @@ class TestSdgHits(unittest.TestCase):
         assert set(service.operations) == {"detect"}
         assert service.operations["detect"].return_type == "list[SdgHitData]"
 
-    def test_r_factor_label_is_read_instead_of_factor_code(self, robjects, monkeypatch):
+    def test_r_factor_label_is_read_instead_of_factor_code(self):
+        robjects = self._require_robjects()
         detector = robjects.r(
             """
             function(text, verbose) {
@@ -63,14 +74,20 @@ class TestSdgHits(unittest.TestCase):
             }
             """
         )
-        connector = Text2SdgConnector()
-        monkeypatch.setattr(Text2SdgFeature, "_detect_sdg", property(lambda _: detector))
-        assert connector.detect(["Databases", "Climate change"]) == [
-            SdgHitData(1, "SDG-13", "Ensemble equal", 1),
-        ]
 
-    def test_detect_with_text2sdg(self, robjects):
+        connector = Text2SdgConnector()
+        with patch.object(Text2SdgFeature, "_detect_sdg", property(lambda _: detector)):
+            self.assertEqual(
+                connector.detect(["Databases", "Climate change"]),
+                [SdgHitData(1, "SDG-13", "Ensemble equal", 1)],
+            )
+
+    def test_detect_with_text2sdg(self):
+        self._require_robjects()
         from rpy2.robjects.packages import isinstalled
+
+        if not isinstalled("text2sdg"):
+            self.skipTest("The text2sdg R package is required for this test.")
 
         texts = [
             "This course introduces relational database systems.",
