@@ -6,7 +6,7 @@
       <sourceFolder url="file://$MODULE_DIR$/packages/cscience-feature-llm-gemma/tests" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/packages/cscience-feature-llm-gemma/.venv" />
     </content>
-    <orderEntry type="inheritedJdk" />
+    <orderEntry type="jdk" jdkName="Core" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>

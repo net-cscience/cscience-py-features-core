@@ -61,7 +61,7 @@ Install the R package, then sync and test the feature from the workspace root.
 ```bash
 Rscript -e 'install.packages("text2sdg", repos = "https://cloud.r-project.org")'
 uv sync --package cscience-feature-text2sdg
-uv run --package cscience-feature-text2sdg --with pytest pytest packages/cscience-feature-text2sdg/tests
+uv run --package cscience-feature-text2sdg python -m unittest discover -s packages/cscience-feature-text2sdg/tests
 ```
 
 If `rpy2` builds from source, the default build can require R development
