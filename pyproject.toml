@@ -10,7 +10,7 @@ dependencies = [
     "cscience-feature-asr-whisper",
     "cscience-feature-nsfw-image",
     "cscience-feature-ocr-tesseract",
-    "cscience-feature-text2sgd",
+    "cscience-feature-text2sdg",
     "cscience-feature-yoloe",
     "numpy>=2.4.6,<2.5",
     "torch>=2.13.0,<3",
@@ -55,7 +55,7 @@ members = [
     "packages/cscience-feature-clip-spatial",
     "packages/cscience-feature-nsfw-image",
     "packages/cscience-feature-ocr-tesseract",
-    "packages/cscience-feature-text2sgd",
+    "packages/cscience-feature-text2sdg",
     "packages/cscience-feature-yoloe",
 
 ]
