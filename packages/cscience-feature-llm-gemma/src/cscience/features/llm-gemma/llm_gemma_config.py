@@ -3,10 +3,10 @@ from dataclasses import dataclass
 from dataclasses import dataclass
 from typing import Literal
 
-
 type LlmGemmaModel = Literal[
     "gemma-4-26b-a4b-it",
     "gemma-4-31b-it",
+    "google/gemma-4-E2B-it"
 ]
 
 
@@ -43,4 +43,17 @@ class LlmGemmaConfig:
             Q4:   17.5 GB
     """
 
-    model: LlmGemmaModel = "gemma-4-26b-a4b-it"
+    model_id: LlmGemmaModel = "google/gemma-4-E2B-it"
+
+    schema: str = """
+    "responseJsonSchema": 
+    {
+        "type": "object",
+        "properties": {
+            "label": { "type": "string" },
+            "score": { "type": "float" },
+            "reason": { "type": "string" },    
+        },
+        required: ['label', 'score', 'reason']
+    }
+"""
