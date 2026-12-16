@@ -2,7 +2,7 @@
 
 ## Overview
 
-`cscience-feature-yoloe` detects objects defined by a named template set. Each detection contains the template label, confidence and bounding box. A label can use descriptions, reference crops or both.
+`cscience-feature-yoloe` detects objects defined by a named template set. Each detection contains the template label, confidence and bounding box. A label can combine descriptions, reference crops and boxed regions in full images.
 
 ## Architecture
 
@@ -39,6 +39,26 @@ With this layout, `templates-mvk.json`, `coral/` and `fish/` are siblings in `te
 
 For a relative root such as `templates/mvk/`, YOLOE checks that path under the manifest directory and then under its parent for the notebook layout. It selects the first root containing all configured class directories. If only the manifest directory itself has all classes, YOLOE uses it and warns about the old path. Absolute roots are used exactly as configured.
 
+### Contextual visual prompts
+
+Use `regions` to keep the surroundings of an object visible to YOLOE. For example, the following manifest uses two fish from the same reference frame.
+
+```json
+{
+  "image_root": "frames",
+  "regions": {
+    "fish": [
+      {"image": "reef.png", "xyxy": [125, 53, 201, 104]},
+      {"image": "reef.png", "xyxy": [320, 120, 405, 200]}
+    ]
+  }
+}
+```
+
+Each `image` is resolved under `image_root`. Supply `[left, top, right, bottom]` in pixels of the full image after EXIF orientation, measured from the top left. Coordinates must be finite and satisfy `0 ≤ left < right ≤ width` and `0 ≤ top < bottom ≤ height`. YOLOE scales the box when it resizes the reference. Each region contributes one normalized visual vector. Files listed through `images` still use the entire crop. A class pools all its visual examples together, then gives the visual and text means equal weight when both are present.
+
+### Prompt caches
+
 Each connector initialization applies `embedding_mode` to `<template_folder>/<name>.npz`.
 
 | Mode | Behavior |
@@ -47,7 +67,7 @@ Each connector initialization applies `embedding_mode` to `<template_folder>/<na
 | `use-embedding` | Load the archive. A missing file raises `FileNotFoundError`. |
 | `use-embedding-if-exists` (default) | Load an existing archive. If missing, emit a Python warning, build and save it. |
 
-Loading requires only a compatible checkpoint and archive. Invalid or incompatible archives raise an error. Use `create-new-embedding` after editing descriptions or crops.
+Loading requires only a compatible checkpoint and archive. Invalid or incompatible archives raise an error. Use `create-new-embedding` after editing descriptions, images or boxes.
 
 | Inference setting | Default | Meaning |
 |---|---|---|

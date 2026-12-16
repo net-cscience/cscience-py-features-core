@@ -1,5 +1,6 @@
 import warnings
 from dataclasses import dataclass
+from itertools import chain
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
@@ -16,12 +17,20 @@ from .yoloe_config import EmbeddingMode, YoloeConfig
 
 
 _NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+_Box = tuple[float, float, float, float]
+
+
+class _Region(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
+    image: _NonBlank
+    xyxy: _Box
 
 
 class _Manifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: dict[_NonBlank, list[_NonBlank]] = Field(default_factory=dict)
     images: dict[_NonBlank, _NonBlank] = Field(default_factory=dict)
+    regions: dict[_NonBlank, Annotated[list[_Region], Field(min_length=1)]] = Field(default_factory=dict)
     image_root: _NonBlank = "."
 
 
@@ -30,6 +39,7 @@ class _ClassPrompts:
     label: str
     descriptions: list[str]
     crops: list[Path]
+    regions: list[tuple[Path, _Box]]
 
 
 def _crop_files(directory: Path) -> list[Path]:
@@ -74,29 +84,38 @@ def _read_templates(path: Path) -> list[_ClassPrompts]:
     crop_root = _resolve_crop_root(path.parent, manifest)
 
     prompts = []
-    for label in dict.fromkeys([*manifest.text, *manifest.images]):
+    for label in dict.fromkeys([*manifest.text, *manifest.images, *manifest.regions]):
         descriptions = manifest.text.get(label, [])
         crops = _crop_files(crop_root / manifest.images[label]) if label in manifest.images else []
-        if not descriptions and not crops:
-            raise ValueError(f"No descriptions or image crops configured for {label!r} in {path}.")
-        prompts.append(_ClassPrompts(label, descriptions, crops))
+        regions = [(crop_root / item.image, item.xyxy) for item in manifest.regions.get(label, [])]
+        for image, _ in regions:
+            if not image.is_file():
+                raise FileNotFoundError(f"Missing reference image for {label!r}: {image}")
+        if not descriptions and not crops and not regions:
+            raise ValueError(f"No descriptions or image crops or regions configured for {label!r} in {path}.")
+        prompts.append(_ClassPrompts(label, descriptions, crops, regions))
     if not prompts:
-        raise ValueError(f"Configure at least one label under 'text' or 'images' in {path}.")
+        raise ValueError(f"Configure at least one label under 'text', 'images' or 'regions' in {path}.")
     return prompts
 
 
-def _encode_crop(encoder: YOLOEVPDetectPredictor, path: Path) -> torch.Tensor:
+def _encode_image(encoder: YOLOEVPDetectPredictor, path: Path, box: _Box | None) -> torch.Tensor:
     with Image.open(path) as source:
-        crop = ImageOps.exif_transpose(source).convert("RGB")
+        image = ImageOps.exif_transpose(source).convert("RGB")
+    left, top, right, bottom = box or (0, 0, image.width, image.height)
+    if not (0 <= left < right <= image.width and 0 <= top < bottom <= image.height):
+        raise ValueError(f"Invalid xyxy {box} for {path} ({image.width} x {image.height} pixels)")
+    # YOLOE applies its resize and padding to both the reference image and the box.
     encoder.set_prompts({
-        "bboxes": np.array([[0, 0, crop.width, crop.height]], dtype=np.float32),
+        "bboxes": np.array([[left, top, right, bottom]], dtype=np.float32),
         "cls": np.array([0], dtype=np.int32),
     })
-    return F.normalize(encoder.get_vpe(crop).float(), dim=-1)
+    return F.normalize(encoder.get_vpe(image).float(), dim=-1)
 
 
-def _visual_embedding(encoder: YOLOEVPDetectPredictor, crops: list[Path]) -> torch.Tensor:
-    vectors = (_encode_crop(encoder, path) for path in crops)
+def _visual_embedding(encoder: YOLOEVPDetectPredictor, prompt: _ClassPrompts) -> torch.Tensor:
+    examples = chain(((path, None) for path in prompt.crops), prompt.regions)
+    vectors = (_encode_image(encoder, path, box) for path, box in examples)
     total = next(vectors)
     for vector in vectors:
         total += vector
@@ -108,7 +127,7 @@ def _set_classes(model: YOLOE, prompts: list[_ClassPrompts], image_size: int, de
     phrases = [phrase for prompt in prompts for phrase in prompt.descriptions]
     text = F.normalize(model.get_text_pe(phrases).float(), dim=-1) if phrases else None
     encoder = None
-    if any(prompt.crops for prompt in prompts):
+    if any(prompt.crops or prompt.regions for prompt in prompts):
         encoder = YOLOEVPDetectPredictor(overrides={
             "task": model.task, "imgsz": image_size, "device": str(device), "verbose": False, "save": False,
         })
@@ -122,8 +141,8 @@ def _set_classes(model: YOLOE, prompts: list[_ClassPrompts], image_size: int, de
             stop = offset + len(prompt.descriptions)
             modalities.append(F.normalize(text[:, offset:stop].mean(dim=1, keepdim=True), dim=-1))
             offset = stop
-        if encoder is not None and prompt.crops:
-            modalities.append(_visual_embedding(encoder, prompt.crops))
+        if encoder is not None and (prompt.crops or prompt.regions):
+            modalities.append(_visual_embedding(encoder, prompt))
         classes.append(F.normalize(torch.stack(modalities).mean(dim=0), dim=-1))
     model.set_classes([prompt.label for prompt in prompts], torch.cat(classes, dim=1).to(next(model.model.parameters())))
 

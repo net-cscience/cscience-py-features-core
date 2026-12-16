@@ -9,17 +9,22 @@ from cscience.features.yoloe import EmbeddingMode, YoloeConnector
 
 
 @pytest.mark.skipif(not os.environ.get("YOLOE_TEST_CHECKPOINT"), reason="Set YOLOE_TEST_CHECKPOINT to a local YOLOE checkpoint.")
-def test_visual_prompt_checkpoint_round_trip(config):
+@pytest.mark.parametrize("context", [False, True])
+def test_visual_prompt_checkpoint_round_trip(config, context):
     checkpoint = Path(os.environ["YOLOE_TEST_CHECKPOINT"]).expanduser().resolve(strict=True)
     config.model_name = str(checkpoint)
     config.embedding_mode = EmbeddingMode.CREATE_NEW
     root = config.template_folder
     manifest = root / f"templates-{config.template_name}.json"
-    manifest.write_text('{"images":{"bus":"bus"}}')
-    (root / "bus").mkdir()
     with Image.open(ASSETS / "bus.jpg") as source:
         image = source.convert("RGB")
-    image.crop((12, 220, 802, 745)).save(root / "bus/reference.jpg")
+    if context:
+        manifest.write_text('{"regions":{"bus":[{"image":"bus.png","xyxy":[12,220,802,745]}]}}')
+        image.save(root / "bus.png")
+    else:
+        manifest.write_text('{"images":{"bus":"bus"}}')
+        (root / "bus").mkdir()
+        image.crop((12, 220, 802, 745)).save(root / "bus/reference.jpg")
 
     detector = YoloeConnector(config)
     built = detector.classify(image)
