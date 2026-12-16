@@ -206,3 +206,54 @@ def test_interrupted_initialization_can_retry(config, backend):
         YoloeFeature.get_instance(config, init_if_missing=False)
     backend.load_prompt_embeddings.side_effect = None
     assert YoloeConnector(config).get_feature_info().namespace == config.namespace
+
+
+def test_regions_keep_context_and_share_visual_weight_with_crops(config, backend, monkeypatch):
+    root = config.template_folder
+    (root / "frames/crops").mkdir(parents=True)
+    Image.new("RGB", (5, 3)).save(root / "frames/crops/reference.png")
+    orientation = Image.Exif()
+    orientation[274] = 6
+    Image.new("L", (17, 29)).save(root / "frames/reef.jpg", exif=orientation)
+    first = {"image": "reef.jpg", "xyxy": [18.5, 3, 29, 17]}
+    second = {"image": "reef.jpg", "xyxy": [2, 1, 8, 6]}
+    (root / "templates-mvk.json").write_text(json.dumps({
+        "image_root": "frames",
+        "images": {"fish": "crops"},
+        "regions": {"fish": [first, second], "diver": [second]},
+    }))
+    encoder = Mock()
+    encoder.get_vpe.side_effect = [torch.tensor([[v]]) for v in ([3., 0.], [0., 2.], [0., 4.], [1., 0.])]
+    monkeypatch.setattr(prompts, "YOLOEVPDetectPredictor", Mock(return_value=encoder))
+    config.embedding_mode = EmbeddingMode.CREATE_NEW
+    YoloeConnector(config)
+
+    backend.get_text_pe.assert_not_called()
+    assert [call.args[0].size for call in encoder.get_vpe.call_args_list] == [(5, 3)] + [(29, 17)] * 3
+    boxes = [[0, 0, 5, 3], first["xyxy"], second["xyxy"], second["xyxy"]]
+    for call, box in zip(encoder.set_prompts.call_args_list, boxes, strict=True):
+        assert call.args[0]["bboxes"].tolist() == [box]
+        assert call.args[0]["cls"].tolist() == [0]
+    labels, vectors = backend.set_classes.call_args.args
+    assert labels == ["fish", "diver"]
+    torch.testing.assert_close(vectors, torch.nn.functional.normalize(torch.tensor([[[1., 2.], [1., 0.]]]), dim=-1))
+
+
+@pytest.mark.parametrize("box", [
+    [1, 2, 3], [0, 0, float("nan"), 2], [0, 0, True, 2], [-1, 0, 5, 2],
+    [1, 1, 1, 2], [0, 2, 1, 1], [0, 0, 6, 2], [0, 0, 1, 4],
+])
+def test_invalid_regions_do_not_replace_cache(config, backend, monkeypatch, box):
+    root = config.template_folder
+    Image.new("RGB", (5, 3)).save(root / "frame.png")
+    (root / "templates-mvk.json").write_text(json.dumps({
+        "regions": {"fish": [{"image": "frame.png", "xyxy": box}]},
+    }))
+    archive = root / "mvk.npz"
+    archive.write_bytes(b"existing")
+    monkeypatch.setattr(prompts, "YOLOEVPDetectPredictor", Mock())
+    config.embedding_mode = EmbeddingMode.CREATE_NEW
+    with pytest.raises(ValueError, match="xyxy"):
+        YoloeConnector(config)
+    assert archive.read_bytes() == b"existing"
+    backend.save_prompt_embeddings.assert_not_called()
