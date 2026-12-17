@@ -3,7 +3,6 @@
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$/packages/cscience-feature-api">
       <sourceFolder url="file://$MODULE_DIR$/packages/cscience-feature-api/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/cscience-feature-api/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/cscience-feature-api/tests" isTestSource="true" />
     </content>
     <orderEntry type="jdk" jdkName="D:\myRepo\net.cscience\cscience-py-features-core\.venv" jdkType="Python SDK" />
