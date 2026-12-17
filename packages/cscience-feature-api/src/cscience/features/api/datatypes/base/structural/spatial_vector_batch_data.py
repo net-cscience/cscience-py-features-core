@@ -46,3 +46,20 @@ class SpatialVectorBatchData(Generic[V]):
     layout: SpatialBatchLayout
     item_keys: tuple[int, ...]
     regions: tuple[SpatialRegion, ...]
+
+    def split_images(self, count: int) -> list["SpatialVectorBatchData[V]"]:
+        """Reindex a dense input batch as independent, single-image layouts in request order."""
+        n = self.layout.regions_per_item
+        if (count != self.layout.item_count or len(self.item_keys) != count
+                or set(self.item_keys) != set(range(count)) or set(self.base_vectors) != set(range(count))
+                or len(self.regions) != n or set(self.vectors) != set(range(count * n))):
+            raise ValueError("Inconsistent spatial batch layout")
+        positions = {key: position for position, key in enumerate(self.item_keys)}
+        layout = SpatialBatchLayout(item_count=1, regions_per_item=n)
+        return [
+            SpatialVectorBatchData(
+                vectors={j: self.vectors[self.layout.to_flat_index(positions[i], j)] for j in range(n)},
+                base_vectors={0: self.base_vectors[i]}, layout=layout, item_keys=(0,), regions=self.regions
+            )
+            for i in range(count)
+        ]

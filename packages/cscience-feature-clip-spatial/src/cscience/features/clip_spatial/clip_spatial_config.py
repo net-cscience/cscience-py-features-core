@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Literal
 
 from pydantic import Field
 
@@ -26,9 +25,9 @@ class ClipSpatialConfig(ConfigBase):
         description="The name of the pretrained model to use. Default is 'laion5b_s13b_b90k'."
     )
 
-    preferred_device: Literal["cpu", "cuda", "cuda:1"] = Field(
+    preferred_device: str = Field(
         default="cuda",
-        description="The device to use for inference. Default is 'cpu'."
+        description="The device to use for inference. Default is 'cuda'."
     )
 
     force_device: bool = Field(

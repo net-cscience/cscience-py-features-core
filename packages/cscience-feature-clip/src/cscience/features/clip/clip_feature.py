@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import open_clip
 import torch
+from cscience.features.api.utils.torch_utils import resolve_device
 
 from cscience.features.api.datatypes.image.pil_image_batch import PilImageBatch
 from cscience.features.api.datatypes.text.text_batch import TextBatch
@@ -21,12 +22,7 @@ class ClipFeature(FeatureBase['ClipFeature', ClipConfig]):
         self._pretrained = config.pretrained
 
 
-        self._device = torch.device(config.preferred_device if torch.cuda.is_available() else "cpu")
-        if config.force_device and not (config.preferred_device == str(self._device)):
-            raise RuntimeError(
-                f"Preferred device {config.preferred_device} is not available. "
-                f"Available device is {self._device}."
-            )
+        self._device = resolve_device(config.preferred_device, config.force_device)
 
         self._model, _, self._preprocess = open_clip.create_model_and_transforms(
             model_name=self._model_name,

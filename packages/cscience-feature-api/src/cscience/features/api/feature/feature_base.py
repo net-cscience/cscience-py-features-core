@@ -89,6 +89,12 @@ class FeatureBase(ABC, Generic[TFeature, TConfig]):
             existing = FeatureBase._instances.get(config)
 
             if existing is not None:
+                if not isinstance(existing, cls):
+                    raise ValueError(f"Namespace {config.namespace!r} belongs to another feature type.")
+                # An explicit lookup without initialization lets YOLOE reload an existing template.
+                if init_if_missing and getattr(config, "force_device", False):
+                    if type(config) is not type(existing.config) or config.model_dump() != existing.config.model_dump():
+                        raise ValueError(f"Namespace {config.namespace!r} is already bound to a different profile.")
                 return existing
 
             if not init_if_missing:

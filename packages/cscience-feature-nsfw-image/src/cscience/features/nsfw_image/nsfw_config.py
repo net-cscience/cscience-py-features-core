@@ -17,7 +17,7 @@ class NsfwConfig(ConfigBase):
 
     preferred_device:str = Field(
         default="cuda",
-        description="The device to use for inference. Default is 'cpu'."
+        description="The device to use for inference. Default is 'cuda'."
     )
 
     force_device:bool = Field(

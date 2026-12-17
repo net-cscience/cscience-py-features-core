@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import torch
+from cscience.features.api.utils.torch_utils import resolve_device
 from transformers import AutoImageProcessor, AutoModelForImageClassification
 
 from cscience.features.api import FeatureBase, PilImageBatch, FeatureInfo
@@ -19,12 +20,7 @@ class NsfwImageFeature(FeatureBase):
     def _initialize(self, config: NsfwConfig) -> None:
 
         self._config = config
-        self._device = torch.device(self._config.preferred_device if torch.cuda.is_available() else "cpu")
-        if self._config.force_device and not (self._config.preferred_device == str(self._device)):
-            raise RuntimeError(
-                f"Preferred device {self._config.preferred_device} is not available. "
-                f"Available device is {self._device}."
-            )
+        self._device = resolve_device(config.preferred_device, config.force_device)
 
         self._processor = AutoImageProcessor.from_pretrained(self._config.model_name)
         self._model = AutoModelForImageClassification.from_pretrained(self._config.model_name).to(self._device).eval()
