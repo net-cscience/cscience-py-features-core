@@ -1,8 +1,10 @@
 import unittest
 from pathlib import Path
 from typing import List
+from unittest.mock import patch
 
 import numpy as np
+import torch
 from PIL import Image
 
 from cscience.features.api.utils.fixture_repository import FixtureRepository
@@ -62,7 +64,7 @@ class TestSpatialFeature(unittest.TestCase):
 
                         cls.connector_repository[namespace] = ClipSpatialConnector(config=config)
         cls._images_repo = FixtureRepository[Image.Image](
-            (cls.FIXTURES_ROOT / "images-gen").glob("**/*.jpg"),
+            sorted((cls.FIXTURES_ROOT / "images-gen").glob("**/*.jpg")),
             loader=Image.open,
             key_builder=lambda path: (path.parent.parent.stem.lower(), path.parent.stem.lower(), path.stem.lower())
         )
@@ -81,25 +83,55 @@ class TestSpatialFeature(unittest.TestCase):
         pass
 
     def test_single_vs_batch(self) -> None:
-        batch = self._images_repo.query("640x480")[0:10]
-        batch_size = len(batch)
+        images = self._images_repo.query("640x480")[:10]
+        self.assertGreaterEqual(len(images), 2, "Build at least two CLIP Spatial 640x480 fixtures.")
         for key, connector in self.connector_repository.items():
-            for ic in range(batch_size):
+            model = connector.feature._model
+            with patch.object(model, "encode_image", wraps=model.encode_image) as encode:
+                batch = connector.image_region_batch(images)
+                batch_inputs = encode.call_args.args[0]
+                self.assertEqual(batch.layout.item_count, len(images))
+                self.assertEqual(batch.item_keys, tuple(range(len(images))))
+                count = batch.layout.regions_per_item
+                self.assertGreater(count, 0)
+                self.assertEqual(len(batch.vectors), batch.layout.flat_count)
+                self.assertEqual(len(batch.base_vectors), len(images))
 
-                v = connector.image_regions(batch[ic])
-                vb = connector.image_region_batch(batch)
-                _, regions_per_item_v = (v.layout.item_count, vb.layout.regions_per_item)
-                item_count, regions_per_item = (vb.layout.item_count, vb.layout.regions_per_item)
-                self.assertEqual(regions_per_item_v, regions_per_item)
+                min_cosine, max_error = 1.0, 0.0
+                for i, image in enumerate(images):
+                    encode.reset_mock()
+                    single = connector.image_regions(image)
+                    self.assertEqual(single.layout.item_count, 1)
+                    self.assertEqual(single.layout.regions_per_item, count)
+                    self.assertEqual(single.regions, batch.regions)
 
-                eps = float(np.finfo(np.float32).eps)
-                for jc in range(regions_per_item):
-                    np.testing.assert_allclose(
-                        v.vectors[jc],
-                        vb.vectors[regions_per_item * ic + jc],
-                        rtol=0,
-                        atol=10 * eps,
-                    )
+                    # The encoder receives all regions first, followed by all full images.
+                    start = batch.layout.to_flat_index(i, 0)
+                    rows = list(range(start, start + count)) + [batch.layout.flat_count + i]
+                    torch.testing.assert_close(encode.call_args.args[0], batch_inputs[rows], rtol=0, atol=0,
+                                               msg=f"Encoder input mismatch for image {i} ({key})")
+
+                    a = [single.vectors[j] for j in range(count)] + [single.base_vectors[0]]
+                    b = [batch.vectors[start + j] for j in range(count)] + [batch.base_vectors[i]]
+                    cosine, error = self._compare_embeddings(a, b, i)
+                    min_cosine = min(min_cosine, cosine)
+                    max_error = max(max_error, error)
+
+                print(f"{key} | {batch_inputs.device} | {len(images)} images | "
+                      f"min cosine {min_cosine:.8f} | max abs {max_error:.8g}")
+
+    def _compare_embeddings(self, single, batch, image_index: int) -> tuple[float, float]:
+        # Compare directions per embedding. Batch size can change floating-point rounding.
+        vectors = np.asarray([single, batch], dtype=np.float64)
+        norms = np.linalg.norm(vectors, axis=-1)
+        np.testing.assert_allclose(norms, 1.0, rtol=0, atol=1e-5, err_msg=f"Image {image_index}")
+        a, b = vectors / norms[..., None]
+        cosines = (a * b).sum(axis=-1)
+        worst = int(cosines.argmin())
+        label = "base" if worst == len(single) - 1 else f"region {worst}"
+        error = float(np.abs(vectors[0] - vectors[1]).max())
+        self.assertGreaterEqual(cosines[worst], 0.9999, f"Image {image_index}, {label}, max abs {error:.8g}")
+        return float(cosines[worst]), error
 
     @unittest.skip("skipping")
     def test_scoring_cat_dog_1920x1440(
