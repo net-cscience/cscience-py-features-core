@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.13.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -355,11 +355,11 @@ name = "cscience-feature-api-maintenance"
 version = "0.1.0"
 source = { editable = "packages/cscience-feature-api-maintenance" }
 dependencies = [
-    { name = "pillow" },
+    { name = "cscience-fixtures" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pillow", specifier = ">=12.0,<13" }]
+requires-dist = [{ name = "cscience-fixtures", git = "https://github.com/net-cscience/cscience-fixtures.git?rev=ced89eb969d5ca41305df21decf2dba2775abb3a" }]
 
 [[package]]
 name = "cscience-feature-asr-whisper"
@@ -519,6 +519,14 @@ requires-dist = [
     { name = "torchvision", marker = "sys_platform != 'linux' and sys_platform != 'win32'", specifier = ">=0.28.0,<1" },
     { name = "torchvision", marker = "sys_platform == 'linux' or sys_platform == 'win32'", specifier = ">=0.28.0,<1", index = "https://download.pytorch.org/whl/cu130" },
     { name = "ultralytics", specifier = ">=8.4.116,<9" },
+]
+
+[[package]]
+name = "cscience-fixtures"
+version = "0.1.0"
+source = { git = "https://github.com/net-cscience/cscience-fixtures.git?rev=ced89eb969d5ca41305df21decf2dba2775abb3a#ced89eb969d5ca41305df21decf2dba2775abb3a" }
+dependencies = [
+    { name = "pillow" },
 ]
 
 [[package]]

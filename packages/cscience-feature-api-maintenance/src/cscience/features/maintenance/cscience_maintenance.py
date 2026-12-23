@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 def build_parser() -> argparse.ArgumentParser:
     from exporting import cli as exporting
-    from fixtures import cli as fixtures
+    from cscience.fixtures import cli as fixtures
     from templating import cli as templating
 
     parser = argparse.ArgumentParser(prog="cscience-maintenance", description=__doc__)

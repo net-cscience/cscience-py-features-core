@@ -7,7 +7,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from cscience.features.api import ConversionRegistry, FeatureBase, measure_time
-from cscience.features.api.utils.fixture_repository import FixtureRepository
+from cscience.fixtures import FixtureRepository
 from cscience.features.clip.clip_config import ClipConfig
 from cscience.features.clip.clip_connector import ClipConnector
 
