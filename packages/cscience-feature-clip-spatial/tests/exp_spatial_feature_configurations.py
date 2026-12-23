@@ -5,7 +5,7 @@ from typing import List
 import numpy as np
 from PIL import Image
 
-from cscience.features.api.utils.fixture_repository import FixtureRepository
+from cscience.fixtures import FixtureRepository
 from cscience.features.clip_spatial import ClipSpatialConnector
 from cscience.features.clip_spatial.clip_spatial_config import ClipSpatialConfig
 from cscience.features.clip_spatial.config.masking_preprocessing_order import ImagePreprocessingOrder

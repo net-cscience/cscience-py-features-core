@@ -1,10 +1,11 @@
 import io
 import unittest
-from dataclasses import dataclass
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
+from cscience.fixtures import install
 
 from cscience.features.asr_whisper import AsrWhisperConnector
 from cscience.features.asr_whisper import AudioBytes
@@ -23,32 +24,14 @@ def make_test_wav_bytes(sample_rate: int = 8_000) -> bytes:
     sf.write(buffer, waveform, sample_rate, format="WAV")
     return buffer.getvalue()
 
-@dataclass
-class Fixture:
-    id: str
-    audio_bytes: bytes
-    contains: list[str]
+
+FIXTURE_DIR = Path(__file__).parent / "fixtures"
 
 
-FICTURE_DIR = Path(__file__).parent / "fixtures"
 class AsrWhispernTest(unittest.TestCase):
-
-
     @classmethod
     def setUpClass(cls):
-        AsrConfig.set_default_config_directory(FICTURE_DIR / "config")
-
-    def setUp(self):
-
-        AsrConfig.set_default_config_directory(FICTURE_DIR / "config")
-        fixture_dir = FICTURE_DIR / "ljspeech"
-
-        self.fixtures :list[Fixture] = [
-            Fixture( "LJ001-0001.wav", (fixture_dir / "LJ001-0001.wav").read_bytes(), ["printing", "arts"]),
-            Fixture( "LJ001-0002.wav", (fixture_dir / "LJ001-0002.wav").read_bytes(), ["modern", "comparatively"]),
-        ]
-
-
+        AsrConfig.set_default_config_directory(FIXTURE_DIR / "config")
 
     def test_connector_initializes(self):
 
@@ -65,9 +48,15 @@ class AsrWhispernTest(unittest.TestCase):
         self.assertEqual(signal.data().waveform.dtype, np.float32)
 
     def test_transcribes_local_speech_file(self):
-        for fixture in self.fixtures:
-            audio_bytes = fixture.audio_bytes
-            expected_keywords = fixture.contains
-            text = AsrWhisperConnector(AsrConfig()).audio_bytes(audio_bytes)
-            for keyword in expected_keywords:
-                self.assertIn(keyword, text.lower(), f"Expected keyword '{keyword}' not found in transcription '{text}' for fixture '{fixture.id}'")
+        expected = {
+            "LJ001-0001.wav": ("printing", "arts"),
+            "LJ001-0002.wav": ("modern", "comparatively"),
+        }
+        with TemporaryDirectory() as directory:
+            samples = install(directory, labels="ljspeech", kind="audio", offline=True)
+            self.assertEqual({sample.name for sample in samples}, set(expected))
+            connector = AsrWhisperConnector(AsrConfig())
+            for sample in samples:
+                text = connector.audio_bytes(sample.read_bytes())
+                for keyword in expected[sample.name]:
+                    self.assertIn(keyword, text.lower(), f"{sample.name}: {text}")

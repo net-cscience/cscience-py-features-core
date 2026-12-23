@@ -4,18 +4,20 @@ version = "0.1.0"
 description = "Utility commands for maintaining the CScience Python feature workspace."
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "pillow>=12.0,<13",
+    "cscience-fixtures @ git+https://github.com/net-cscience/cscience-fixtures.git@ced89eb969d5ca41305df21decf2dba2775abb3a",
 ]
 
 [project.scripts]
 cscience-maintenance = "cscience_maintenance:main"
-fixtures = "fixtures.cli:main"
 exporting = "exporting.cli:main"
 create-feature-template = "templating.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 only-include = ["src/cscience/features/maintenance"]

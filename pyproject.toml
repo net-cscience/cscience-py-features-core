@@ -63,3 +63,7 @@ dev = [
     "ruff>=0.15.22,<0.16",
     "mypy>=2.3.0,<3",
 ]
+
+[tool.pytest.ini_options]
+# Keep the workspace fixture options available when selecting a single package.
+testpaths = ["tests", "packages"]

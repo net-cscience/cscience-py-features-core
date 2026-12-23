@@ -110,16 +110,21 @@ Use package connectors for normal Python values. Use feature classes and datatyp
 
 ## Development
 
-Before running the CLIP and CLIP Spatial image tests on a fresh checkout, generate the JPEG fixtures from the repository root.
+The development environment installs [CScience Fixtures](https://github.com/net-cscience/cscience-fixtures). Use the opt-in pytest flag to build the three smoke images at the sizes needed by the selected CLIP packages. Add `--fixtures-offline` to require cached downloads. Pytest skips fixture preparation by default. Model downloads have separate settings.
 
 ```bash
-uv run cscience-maintenance build-fixtures --sources resources/fixture-images.csv --package cscience-feature-clip --on-small upscale
-uv run cscience-maintenance build-fixtures --sources resources/fixture-images.csv --package cscience-feature-clip-spatial --on-small upscale
+uv run pytest --prepare-fixtures packages/cscience-feature-clip-spatial/tests/test_masking_generator.py
+uv run fixtures list --label core-smoke
 ```
 
-The commands populate each package’s `tests/fixtures/images-gen/` directory. Upscaling produces the requested test sizes even for small source photos, including the 640×480 bird/cat fixture.
+To generate the complete image sets for both packages, run these commands from the root.
 
-Use `uv run cscience-maintenance --help` to list all maintenance commands. The [maintenance guide](packages/cscience-feature-api-maintenance/README.md) includes the JSON fixture format and examples.
+```bash
+uv run fixtures build --package cscience-feature-clip --on-small upscale
+uv run fixtures build --package cscience-feature-clip-spatial --on-small upscale
+```
+
+Crops go to each package’s `tests/fixtures/images-gen/` directory. The ASR test installs its packaged WAVs in a temporary directory offline. Use `from cscience.fixtures import FixtureRepository` in test or experiment code. The catalogue and recipes replace the old workspace CSV. Existing `cscience-maintenance build-fixtures` and `to-base64` commands delegate to the same package. See the [maintenance guide](packages/cscience-feature-api-maintenance/README.md).
 
 Run the complete workspace test suite:
 
